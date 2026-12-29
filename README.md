@@ -14,7 +14,7 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-打开终端提示的本机地址。生产构建用 `pnpm build`（包含 TypeScript 类型检查），构建后可用 `pnpm preview` 预览。暂未引入自动化测试框架、数据库迁移或 API 生成工具。
+打开终端提示的本机地址。生产构建用 `pnpm build`（包含 TypeScript 类型检查），构建后可用 `pnpm preview` 预览。代码检查与格式化用 `pnpm lint` 和 `pnpm fmt`（检查格式用 `pnpm fmt:check`）。暂未引入自动化测试框架、数据库迁移或 API 生成工具。
 
 ## 手动验收原型
 

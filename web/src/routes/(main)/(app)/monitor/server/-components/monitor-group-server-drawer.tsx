@@ -4,14 +4,31 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 
 import { Server } from 'lucide-react'
 
+import {
+  Combobox,
+  ComboboxChip,
+  ComboboxChips,
+  ComboboxChipsInput,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxItem,
+  ComboboxList,
+  useComboboxAnchor
+} from '@/components/ui/combobox'
 import { EntityDrawer } from '@/components/entity-drawer'
 import { QueryState } from '@/components/query-state'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import { DrawerFooter } from '@/components/ui/drawer'
 import { Spinner } from '@/components/ui/spinner'
 import { toast } from '@/components/ui/toast'
 import { addMonitorGroupServers, monitorKeys, type MonitorGroupResp, type MonitorServerItem } from '@/lib/api/monitor'
+
+interface ServerOption {
+  value: number
+  label: string
+  code: string
+  internalIp: string
+}
 
 interface MonitorGroupServerDrawerProps {
   /** The group receiving servers; `null` keeps the drawer closed. */
@@ -23,11 +40,12 @@ interface MonitorGroupServerDrawerProps {
 
 export function MonitorGroupServerDrawer({ group, open, servers, onClose }: MonitorGroupServerDrawerProps) {
   const queryClient = useQueryClient()
-  const [selected, setSelected] = React.useState<ReadonlySet<number>>(new Set())
+  const anchor = useComboboxAnchor()
+  const [selectedIds, setSelectedIds] = React.useState<number[]>([])
 
   React.useEffect(() => {
     if (open) {
-      setSelected(new Set())
+      setSelectedIds([])
     }
   }, [open, group])
 
@@ -36,12 +54,28 @@ export function MonitorGroupServerDrawer({ group, open, servers, onClose }: Moni
     return servers.filter(server => !existing.has(server.id))
   }, [group, servers])
 
+  const options = React.useMemo<ServerOption[]>(
+    () =>
+      available.map(server => ({
+        value: server.id,
+        label: server.name,
+        code: server.code,
+        internalIp: server.internalIp
+      })),
+    [available]
+  )
+
+  const selectedOptions = React.useMemo(
+    () => options.filter(option => selectedIds.includes(option.value)),
+    [options, selectedIds]
+  )
+
   const mutation = useMutation({
     mutationFn: async () => {
-      if (!group || selected.size === 0) {
+      if (!group || selectedIds.length === 0) {
         return
       }
-      await addMonitorGroupServers(group.id, [...selected])
+      await addMonitorGroupServers(group.id, selectedIds)
     },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: monitorKeys.groups() })
@@ -49,18 +83,6 @@ export function MonitorGroupServerDrawer({ group, open, servers, onClose }: Moni
       onClose()
     }
   })
-
-  const toggle = (serverId: number, checked: boolean) => {
-    setSelected(current => {
-      const next = new Set(current)
-      if (checked) {
-        next.add(serverId)
-      } else {
-        next.delete(serverId)
-      }
-      return next
-    })
-  }
 
   return (
     <EntityDrawer
@@ -78,23 +100,41 @@ export function MonitorGroupServerDrawer({ group, open, servers, onClose }: Moni
           <QueryState state="empty" title="暂无可添加的服务器" className="py-10" />
         ) : (
           <div className="flex flex-col gap-2">
-            {available.map(server => (
-              <label
-                key={server.id}
-                className="flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2.5 text-sm transition-colors hover:bg-muted/40"
-              >
-                <Checkbox
-                  checked={selected.has(server.id)}
-                  onCheckedChange={checked => toggle(server.id, Boolean(checked))}
+            <Combobox
+              multiple
+              items={options}
+              value={selectedOptions}
+              onValueChange={next => setSelectedIds(next.map(option => option.value))}
+              itemToStringLabel={option => option.label}
+              disabled={mutation.isPending}
+            >
+              <ComboboxChips ref={anchor}>
+                {selectedOptions.map(option => (
+                  <ComboboxChip key={option.value}>{option.label}</ComboboxChip>
+                ))}
+                <ComboboxChipsInput
+                  placeholder={selectedOptions.length === 0 ? '请选择服务器' : ''}
+                  disabled={mutation.isPending}
                 />
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                  <span className="truncate font-medium text-foreground">{server.name}</span>
-                  <span className="truncate font-mono text-xs text-muted-foreground">
-                    {server.code} · {server.internalIp || '—'}
-                  </span>
-                </span>
-              </label>
-            ))}
+              </ComboboxChips>
+
+              <ComboboxContent anchor={anchor}>
+                <ComboboxEmpty>暂无可选服务器</ComboboxEmpty>
+                <ComboboxList>
+                  {(option: ServerOption) => (
+                    <ComboboxItem key={option.value} value={option}>
+                      <span className="flex min-w-0 flex-col gap-0.5">
+                        <span className="truncate font-medium text-foreground">{option.label}</span>
+                        <span className="truncate text-xs text-muted-foreground">
+                          {option.code} · {option.internalIp || '—'}
+                        </span>
+                      </span>
+                    </ComboboxItem>
+                  )}
+                </ComboboxList>
+              </ComboboxContent>
+            </Combobox>
+            <span className="text-xs text-muted-foreground">已选 {selectedOptions.length} 台</span>
           </div>
         )}
       </div>
@@ -103,7 +143,11 @@ export function MonitorGroupServerDrawer({ group, open, servers, onClose }: Moni
         <Button type="button" variant="outline" disabled={mutation.isPending} onClick={onClose}>
           取消
         </Button>
-        <Button type="button" disabled={mutation.isPending || selected.size === 0} onClick={() => mutation.mutate()}>
+        <Button
+          type="button"
+          disabled={mutation.isPending || selectedIds.length === 0}
+          onClick={() => mutation.mutate()}
+        >
           {mutation.isPending ? (
             <>
               <Spinner />

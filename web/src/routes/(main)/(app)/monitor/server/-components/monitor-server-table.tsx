@@ -59,9 +59,10 @@ export function MonitorServerTable({ servers, isLoading, emptyTitle, onOpen, onR
 
   return (
     <div className="scrollbar-thin overflow-x-auto **:data-[slot=table-container]:overflow-visible">
-      <Table className="min-w-[1260px] **:data-[slot=table-cell]:px-4 **:data-[slot=table-head]:px-4">
+      <Table className="min-w-[1320px] **:data-[slot=table-cell]:px-4 **:data-[slot=table-head]:px-4">
         <TableHeader className="bg-muted/50 [&_tr]:border-y">
           <TableRow>
+            <TableHead className="w-14 font-medium">序号</TableHead>
             <TableHead className="font-medium">名称</TableHead>
             <TableHead className="font-medium">ID</TableHead>
             <TableHead className="font-medium">IP</TableHead>
@@ -74,20 +75,13 @@ export function MonitorServerTable({ servers, isLoading, emptyTitle, onOpen, onR
           </TableRow>
         </TableHeader>
         <TableBody>
-          {servers.map(server => (
-            <TableRow key={server.id} className="cursor-pointer" onClick={() => onOpen(server)}>
+          {servers.map((server, index) => (
+            <TableRow key={server.id}>
+              <TableCell className="text-sm text-muted-foreground tabular-nums">{index + 1}</TableCell>
               <TableCell className="whitespace-normal">
-                <button
-                  type="button"
-                  className="max-w-56 truncate text-left font-medium text-foreground hover:text-primary"
-                  title={server.name}
-                  onClick={event => {
-                    event.stopPropagation()
-                    onOpen(server)
-                  }}
-                >
+                <span className="block max-w-56 truncate font-medium text-foreground" title={server.name}>
                   {server.name}
-                </button>
+                </span>
               </TableCell>
               <TableCell className="whitespace-nowrap">{server.code}</TableCell>
               <TableCell className="whitespace-nowrap">{server.internalIp || '—'}</TableCell>
@@ -106,7 +100,7 @@ export function MonitorServerTable({ servers, isLoading, emptyTitle, onOpen, onR
               <TableCell>
                 <NetworkSpeedCell upload={server.networkTx} download={server.networkRx} />
               </TableCell>
-              <TableCell onClick={event => event.stopPropagation()}>
+              <TableCell>
                 <div className="flex justify-center">
                   {onRemove ? (
                     <RowActionsMenu
@@ -153,10 +147,10 @@ export function MonitorServerTable({ servers, isLoading, emptyTitle, onOpen, onR
 function MonitorServerTableSkeleton() {
   return (
     <div className="overflow-x-auto">
-      <Table className="min-w-[1260px] **:data-[slot=table-cell]:px-4 **:data-[slot=table-head]:px-4">
+      <Table className="min-w-[1320px] **:data-[slot=table-cell]:px-4 **:data-[slot=table-head]:px-4">
         <TableHeader className="bg-muted/50 [&_tr]:border-y">
           <TableRow>
-            {['名称', 'ID', 'IP', '状态', 'CPU', 'MEM', 'STG', '上传 / 下载', '操作'].map(label => (
+            {['序号', '名称', 'ID', 'IP', '状态', 'CPU', 'MEM', 'STG', '上传 / 下载', '操作'].map(label => (
               <TableHead key={label} className="font-medium">
                 {label}
               </TableHead>
@@ -166,7 +160,7 @@ function MonitorServerTableSkeleton() {
         <TableBody>
           {Array.from({ length: 2 }).map((_, rowIndex) => (
             <TableRow key={rowIndex}>
-              {Array.from({ length: 9 }).map((__, cellIndex) => (
+              {Array.from({ length: 10 }).map((__, cellIndex) => (
                 <TableCell key={cellIndex}>
                   <Skeleton className="h-4 w-20" />
                 </TableCell>

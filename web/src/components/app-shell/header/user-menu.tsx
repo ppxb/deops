@@ -1,67 +1,103 @@
-import { Check, ChevronDown, FolderClosed } from 'lucide-react'
+import { Link } from '@tanstack/react-router'
 
-import { Avatar, AvatarFallback } from '@/components/ui/avatar'
+import { CircleUser, Lock, LogOut } from 'lucide-react'
+import { useShallow } from 'zustand/react/shallow'
+
+import { TagList } from '@/components/data-badge'
+import { Avatar, AvatarBadge, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { me, projects, type Project } from '@/model'
+import { Kbd, KbdGroup } from '@/components/ui/kbd'
+import { useLogout } from '@/hooks/use-logout'
+import { getInitials } from '@/lib/utils'
+import { useAuthStore } from '@/stores/auth/auth-provider'
+import { usePreferencesStore } from '@/stores/preferences/preferences-provider'
+import { useShellStore } from '@/stores/shell'
 
-export function ProjectSwitcher({ project, onSelect }: { project?: Project; onSelect: (project: Project) => void }) {
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="lg" className="gap-2 px-2.5 font-medium" />}>
-        <FolderClosed className="text-primary" />
-        <span className="max-w-40 truncate">{project?.name ?? '选择项目'}</span>
-        <ChevronDown className="opacity-60" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" className="min-w-44">
-        {projects.map(item => (
-          <DropdownMenuItem key={item.id} onClick={() => onSelect(item)} className="gap-2">
-            <FolderClosed />
-            <span>{item.name}</span>
-            {item === project ? <Check className="ml-auto" /> : null}
-          </DropdownMenuItem>
-        ))}
-      </DropdownMenuContent>
-    </DropdownMenu>
+/** Current user menu: identity, department, roles and logout. */
+export function UserMenu() {
+  const user = useAuthStore(state => state.user)
+  const logout = useLogout()
+  const setLockSetupOpen = useShellStore(state => state.setLockSetupOpen)
+  const { lockScreen, shortcutLock, shortcutLogout } = usePreferencesStore(
+    useShallow(state => ({
+      lockScreen: state.values.widget_lock_screen,
+      shortcutLock: state.values.shortcut_enable && state.values.shortcut_lock_screen,
+      shortcutLogout: state.values.shortcut_enable && state.values.shortcut_logout
+    }))
   )
-}
 
-/** Current user menu: identity and current project role. */
-export function UserMenu({ project }: { project?: Project }) {
-  const initials = me.slice(0, 1)
+  const name = user?.nickname || user?.username || ''
+  const email = user?.email ?? ''
+  const initials = getInitials(name)
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="账号菜单" />}>
-        <Avatar className="bg-primary">
-          <AvatarFallback className="bg-primary font-medium text-primary-foreground">{initials}</AvatarFallback>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" />}>
+        <Avatar>
+          {user?.avatar ? <AvatarImage src={user.avatar} alt={name} /> : null}
+          <AvatarFallback>{initials}</AvatarFallback>
+          <AvatarBadge className="bg-green-500" />
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="min-w-56 space-y-1 rounded-lg" side="bottom" align="end" sideOffset={4}>
         <div className="flex items-center gap-2 px-1 py-1.5">
           <Avatar className="size-9 rounded-lg">
-            <AvatarFallback className="rounded-lg bg-primary font-medium text-primary-foreground">
-              {initials}
-            </AvatarFallback>
+            {user?.avatar ? <AvatarImage src={user.avatar} alt={name} /> : null}
+            <AvatarFallback>{initials}</AvatarFallback>
           </Avatar>
           <div className="grid min-w-0 flex-1 text-left text-sm leading-tight">
-            <span className="truncate font-semibold">{me}</span>
-            <span className="truncate text-xs text-muted-foreground">模拟账号</span>
+            <span className="truncate font-semibold">{name}</span>
+            <span className="truncate text-xs text-muted-foreground">{email}</span>
           </div>
         </div>
-        <div className="flex flex-col gap-1 px-2 pb-1 text-xs text-muted-foreground">
-          <span className="max-w-full truncate">
-            {project ? `${project.name} · ${project.writable ? '维护者' : '查看者'}` : '未选择项目'}
-          </span>
-        </div>
+        {user?.deptName || user?.roleNames?.length ? (
+          <div className="flex flex-col gap-1 px-2 pb-1 text-xs text-muted-foreground">
+            {user.deptName ? (
+              <span className="max-w-full truncate" title={user.deptName}>
+                {user.deptName}
+              </span>
+            ) : null}
+            {user.roleNames?.length ? <TagList items={user.roleNames} max={1} /> : null}
+          </div>
+        ) : null}
         <DropdownMenuSeparator />
-        <DropdownMenuItem disabled>仅本地演示，刷新页面后重置。</DropdownMenuItem>
+        <DropdownMenuGroup>
+          <DropdownMenuItem render={<Link to="/dashboard/profile" />}>
+            <CircleUser />
+            个人信息
+          </DropdownMenuItem>
+          {lockScreen && (
+            <DropdownMenuItem onClick={() => setLockSetupOpen(true)}>
+              <Lock />
+              锁定屏幕
+              {shortcutLock && (
+                <KbdGroup className="ml-auto">
+                  <Kbd>Alt</Kbd>
+                  <Kbd>L</Kbd>
+                </KbdGroup>
+              )}
+            </DropdownMenuItem>
+          )}
+        </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => void logout()}>
+          <LogOut />
+          登出系统
+          {shortcutLogout && (
+            <KbdGroup className="ml-auto">
+              <Kbd>Alt</Kbd>
+              <Kbd>Q</Kbd>
+            </KbdGroup>
+          )}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )

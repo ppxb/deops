@@ -7,9 +7,9 @@
   "semi": false,
   "bracketSpacing": true,
   "sortTailwindcss": {
-    "stylesheet": "./src/style.css",
+    "stylesheet": "./src/styles/globals.css",
     "functions": ["clsx", "cn"],
     "preserveWhitespace": false
   },
-  "ignorePatterns": ["node_modules", "dist"]
+  "ignorePatterns": ["node_modules", "dist", "**/routeTree.gen.ts"]
 }

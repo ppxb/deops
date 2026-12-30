@@ -13,5 +13,5 @@
   "env": {
     "builtin": true
   },
-  "ignorePatterns": ["node_modules", "dist"]
+  "ignorePatterns": ["node_modules", "dist", "**/routeTree.gen.ts"]
 }

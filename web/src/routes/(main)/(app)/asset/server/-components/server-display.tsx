@@ -1,5 +1,12 @@
 import { StatusBadge, type StatusTone } from '@/components/status-cell'
-import { SERVER_STATUS_LABELS, type ServerStatus } from '@/lib/api/asset-server'
+import {
+  SERVER_CLOUD_LABELS,
+  SERVER_ROOM_LABELS,
+  SERVER_STATUS_LABELS,
+  type ServerCloud,
+  type ServerRoom,
+  type ServerStatus
+} from '@/lib/api/asset-server'
 import { EMPTY_PLACEHOLDER } from '@/lib/constants'
 
 const STATUS_TONE: Record<ServerStatus, StatusTone> = {
@@ -13,6 +20,20 @@ export function ServerStatusBadge({ status }: { readonly status: ServerStatus })
   const label = SERVER_STATUS_LABELS[status] ?? status
 
   return <StatusBadge tone={tone} label={label} />
+}
+
+export function formatServerRoom(room: ServerRoom | '' | null | undefined) {
+  if (!room) {
+    return EMPTY_PLACEHOLDER
+  }
+  return SERVER_ROOM_LABELS[room] ?? room
+}
+
+export function formatServerCloud(cloud: ServerCloud | '' | null | undefined) {
+  if (!cloud) {
+    return EMPTY_PLACEHOLDER
+  }
+  return SERVER_CLOUD_LABELS[cloud] ?? cloud
 }
 
 export function formatServerTime(value: string | null | undefined) {

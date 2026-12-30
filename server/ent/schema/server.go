@@ -14,8 +14,10 @@ type Server struct {
 
 func (Server) Fields() []ent.Field {
 	return []ent.Field{
+		field.String("code").Optional().Nillable().Unique(),
 		field.String("name").NotEmpty(),
-		field.String("location").Default(""),
+		field.String("room").Default(""),
+		field.String("cloud").Default(""),
 		field.Int("revision").Default(1),
 		field.String("ingest_token_hash").Optional().Nillable().Unique(),
 		field.Time("registered_at").Optional().Nillable(),

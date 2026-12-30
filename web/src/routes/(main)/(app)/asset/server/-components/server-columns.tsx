@@ -8,7 +8,7 @@ import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator } from '@/co
 import type { ServerResp } from '@/lib/api/asset-server'
 import type { DataTableFeatures } from '@/lib/data-table-features'
 
-import { formatServerTime, ServerStatusBadge } from './server-display'
+import { formatServerCloud, formatServerRoom, formatServerTime, ServerStatusBadge } from './server-display'
 
 /** The row actions the table raises. */
 export type ServerAction = 'detail' | 'edit' | 'delete'
@@ -81,9 +81,12 @@ export function createServerColumns({ rowOffset, canUpdate, canDelete, onAction 
       id: 'index',
       header: '序号',
       enableHiding: false,
-      cell: ({ row }) => (
-        <div className="text-muted-foreground tabular-nums">{rowOffset + row.index + 1}</div>
-      )
+      cell: ({ row }) => <div className="text-muted-foreground tabular-nums">{rowOffset + row.index + 1}</div>
+    },
+    {
+      accessorKey: 'code',
+      header: '服务器 ID',
+      cell: ({ row }) => <TextCell value={row.original.code} />
     },
     {
       accessorKey: 'name',
@@ -91,16 +94,19 @@ export function createServerColumns({ rowOffset, canUpdate, canDelete, onAction 
       cell: ({ row }) => <TextCell value={row.original.name} className="font-medium text-foreground" />
     },
     {
-      accessorKey: 'location',
-      header: '位置',
-      cell: ({ row }) => <TextCell value={row.original.location} />
+      accessorKey: 'room',
+      header: '机房',
+      cell: ({ row }) => <TextCell value={formatServerRoom(row.original.room)} />
+    },
+    {
+      accessorKey: 'cloud',
+      header: '云平台',
+      cell: ({ row }) => <TextCell value={formatServerCloud(row.original.cloud)} />
     },
     {
       accessorKey: 'status',
-      header: () => <div >状态</div>,
-      cell: ({ row }) => (
-          <ServerStatusBadge status={row.original.status} />
-      )
+      header: () => <div>状态</div>,
+      cell: ({ row }) => <ServerStatusBadge status={row.original.status} />
     },
     {
       accessorKey: 'lastSeenAt',

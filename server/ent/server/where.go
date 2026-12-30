@@ -55,14 +55,24 @@ func IDLTE(id int) predicate.Server {
 	return predicate.Server(sql.FieldLTE(FieldID, id))
 }
 
+// Code applies equality check predicate on the "code" field. It's identical to CodeEQ.
+func Code(v string) predicate.Server {
+	return predicate.Server(sql.FieldEQ(FieldCode, v))
+}
+
 // Name applies equality check predicate on the "name" field. It's identical to NameEQ.
 func Name(v string) predicate.Server {
 	return predicate.Server(sql.FieldEQ(FieldName, v))
 }
 
-// Location applies equality check predicate on the "location" field. It's identical to LocationEQ.
-func Location(v string) predicate.Server {
-	return predicate.Server(sql.FieldEQ(FieldLocation, v))
+// Room applies equality check predicate on the "room" field. It's identical to RoomEQ.
+func Room(v string) predicate.Server {
+	return predicate.Server(sql.FieldEQ(FieldRoom, v))
+}
+
+// Cloud applies equality check predicate on the "cloud" field. It's identical to CloudEQ.
+func Cloud(v string) predicate.Server {
+	return predicate.Server(sql.FieldEQ(FieldCloud, v))
 }
 
 // Revision applies equality check predicate on the "revision" field. It's identical to RevisionEQ.
@@ -88,6 +98,81 @@ func LastSeenAt(v time.Time) predicate.Server {
 // CreatedAt applies equality check predicate on the "created_at" field. It's identical to CreatedAtEQ.
 func CreatedAt(v time.Time) predicate.Server {
 	return predicate.Server(sql.FieldEQ(FieldCreatedAt, v))
+}
+
+// CodeEQ applies the EQ predicate on the "code" field.
+func CodeEQ(v string) predicate.Server {
+	return predicate.Server(sql.FieldEQ(FieldCode, v))
+}
+
+// CodeNEQ applies the NEQ predicate on the "code" field.
+func CodeNEQ(v string) predicate.Server {
+	return predicate.Server(sql.FieldNEQ(FieldCode, v))
+}
+
+// CodeIn applies the In predicate on the "code" field.
+func CodeIn(vs ...string) predicate.Server {
+	return predicate.Server(sql.FieldIn(FieldCode, vs...))
+}
+
+// CodeNotIn applies the NotIn predicate on the "code" field.
+func CodeNotIn(vs ...string) predicate.Server {
+	return predicate.Server(sql.FieldNotIn(FieldCode, vs...))
+}
+
+// CodeGT applies the GT predicate on the "code" field.
+func CodeGT(v string) predicate.Server {
+	return predicate.Server(sql.FieldGT(FieldCode, v))
+}
+
+// CodeGTE applies the GTE predicate on the "code" field.
+func CodeGTE(v string) predicate.Server {
+	return predicate.Server(sql.FieldGTE(FieldCode, v))
+}
+
+// CodeLT applies the LT predicate on the "code" field.
+func CodeLT(v string) predicate.Server {
+	return predicate.Server(sql.FieldLT(FieldCode, v))
+}
+
+// CodeLTE applies the LTE predicate on the "code" field.
+func CodeLTE(v string) predicate.Server {
+	return predicate.Server(sql.FieldLTE(FieldCode, v))
+}
+
+// CodeContains applies the Contains predicate on the "code" field.
+func CodeContains(v string) predicate.Server {
+	return predicate.Server(sql.FieldContains(FieldCode, v))
+}
+
+// CodeHasPrefix applies the HasPrefix predicate on the "code" field.
+func CodeHasPrefix(v string) predicate.Server {
+	return predicate.Server(sql.FieldHasPrefix(FieldCode, v))
+}
+
+// CodeHasSuffix applies the HasSuffix predicate on the "code" field.
+func CodeHasSuffix(v string) predicate.Server {
+	return predicate.Server(sql.FieldHasSuffix(FieldCode, v))
+}
+
+// CodeIsNil applies the IsNil predicate on the "code" field.
+func CodeIsNil() predicate.Server {
+	return predicate.Server(sql.FieldIsNull(FieldCode))
+}
+
+// CodeNotNil applies the NotNil predicate on the "code" field.
+func CodeNotNil() predicate.Server {
+	return predicate.Server(sql.FieldNotNull(FieldCode))
+}
+
+// CodeEqualFold applies the EqualFold predicate on the "code" field.
+func CodeEqualFold(v string) predicate.Server {
+	return predicate.Server(sql.FieldEqualFold(FieldCode, v))
+}
+
+// CodeContainsFold applies the ContainsFold predicate on the "code" field.
+func CodeContainsFold(v string) predicate.Server {
+	return predicate.Server(sql.FieldContainsFold(FieldCode, v))
 }
 
 // NameEQ applies the EQ predicate on the "name" field.
@@ -155,69 +240,134 @@ func NameContainsFold(v string) predicate.Server {
 	return predicate.Server(sql.FieldContainsFold(FieldName, v))
 }
 
-// LocationEQ applies the EQ predicate on the "location" field.
-func LocationEQ(v string) predicate.Server {
-	return predicate.Server(sql.FieldEQ(FieldLocation, v))
+// RoomEQ applies the EQ predicate on the "room" field.
+func RoomEQ(v string) predicate.Server {
+	return predicate.Server(sql.FieldEQ(FieldRoom, v))
 }
 
-// LocationNEQ applies the NEQ predicate on the "location" field.
-func LocationNEQ(v string) predicate.Server {
-	return predicate.Server(sql.FieldNEQ(FieldLocation, v))
+// RoomNEQ applies the NEQ predicate on the "room" field.
+func RoomNEQ(v string) predicate.Server {
+	return predicate.Server(sql.FieldNEQ(FieldRoom, v))
 }
 
-// LocationIn applies the In predicate on the "location" field.
-func LocationIn(vs ...string) predicate.Server {
-	return predicate.Server(sql.FieldIn(FieldLocation, vs...))
+// RoomIn applies the In predicate on the "room" field.
+func RoomIn(vs ...string) predicate.Server {
+	return predicate.Server(sql.FieldIn(FieldRoom, vs...))
 }
 
-// LocationNotIn applies the NotIn predicate on the "location" field.
-func LocationNotIn(vs ...string) predicate.Server {
-	return predicate.Server(sql.FieldNotIn(FieldLocation, vs...))
+// RoomNotIn applies the NotIn predicate on the "room" field.
+func RoomNotIn(vs ...string) predicate.Server {
+	return predicate.Server(sql.FieldNotIn(FieldRoom, vs...))
 }
 
-// LocationGT applies the GT predicate on the "location" field.
-func LocationGT(v string) predicate.Server {
-	return predicate.Server(sql.FieldGT(FieldLocation, v))
+// RoomGT applies the GT predicate on the "room" field.
+func RoomGT(v string) predicate.Server {
+	return predicate.Server(sql.FieldGT(FieldRoom, v))
 }
 
-// LocationGTE applies the GTE predicate on the "location" field.
-func LocationGTE(v string) predicate.Server {
-	return predicate.Server(sql.FieldGTE(FieldLocation, v))
+// RoomGTE applies the GTE predicate on the "room" field.
+func RoomGTE(v string) predicate.Server {
+	return predicate.Server(sql.FieldGTE(FieldRoom, v))
 }
 
-// LocationLT applies the LT predicate on the "location" field.
-func LocationLT(v string) predicate.Server {
-	return predicate.Server(sql.FieldLT(FieldLocation, v))
+// RoomLT applies the LT predicate on the "room" field.
+func RoomLT(v string) predicate.Server {
+	return predicate.Server(sql.FieldLT(FieldRoom, v))
 }
 
-// LocationLTE applies the LTE predicate on the "location" field.
-func LocationLTE(v string) predicate.Server {
-	return predicate.Server(sql.FieldLTE(FieldLocation, v))
+// RoomLTE applies the LTE predicate on the "room" field.
+func RoomLTE(v string) predicate.Server {
+	return predicate.Server(sql.FieldLTE(FieldRoom, v))
 }
 
-// LocationContains applies the Contains predicate on the "location" field.
-func LocationContains(v string) predicate.Server {
-	return predicate.Server(sql.FieldContains(FieldLocation, v))
+// RoomContains applies the Contains predicate on the "room" field.
+func RoomContains(v string) predicate.Server {
+	return predicate.Server(sql.FieldContains(FieldRoom, v))
 }
 
-// LocationHasPrefix applies the HasPrefix predicate on the "location" field.
-func LocationHasPrefix(v string) predicate.Server {
-	return predicate.Server(sql.FieldHasPrefix(FieldLocation, v))
+// RoomHasPrefix applies the HasPrefix predicate on the "room" field.
+func RoomHasPrefix(v string) predicate.Server {
+	return predicate.Server(sql.FieldHasPrefix(FieldRoom, v))
 }
 
-// LocationHasSuffix applies the HasSuffix predicate on the "location" field.
-func LocationHasSuffix(v string) predicate.Server {
-	return predicate.Server(sql.FieldHasSuffix(FieldLocation, v))
+// RoomHasSuffix applies the HasSuffix predicate on the "room" field.
+func RoomHasSuffix(v string) predicate.Server {
+	return predicate.Server(sql.FieldHasSuffix(FieldRoom, v))
 }
 
-// LocationEqualFold applies the EqualFold predicate on the "location" field.
-func LocationEqualFold(v string) predicate.Server {
-	return predicate.Server(sql.FieldEqualFold(FieldLocation, v))
+// RoomEqualFold applies the EqualFold predicate on the "room" field.
+func RoomEqualFold(v string) predicate.Server {
+	return predicate.Server(sql.FieldEqualFold(FieldRoom, v))
 }
 
-// LocationContainsFold applies the ContainsFold predicate on the "location" field.
-func LocationContainsFold(v string) predicate.Server {
-	return predicate.Server(sql.FieldContainsFold(FieldLocation, v))
+// RoomContainsFold applies the ContainsFold predicate on the "room" field.
+func RoomContainsFold(v string) predicate.Server {
+	return predicate.Server(sql.FieldContainsFold(FieldRoom, v))
+}
+
+// CloudEQ applies the EQ predicate on the "cloud" field.
+func CloudEQ(v string) predicate.Server {
+	return predicate.Server(sql.FieldEQ(FieldCloud, v))
+}
+
+// CloudNEQ applies the NEQ predicate on the "cloud" field.
+func CloudNEQ(v string) predicate.Server {
+	return predicate.Server(sql.FieldNEQ(FieldCloud, v))
+}
+
+// CloudIn applies the In predicate on the "cloud" field.
+func CloudIn(vs ...string) predicate.Server {
+	return predicate.Server(sql.FieldIn(FieldCloud, vs...))
+}
+
+// CloudNotIn applies the NotIn predicate on the "cloud" field.
+func CloudNotIn(vs ...string) predicate.Server {
+	return predicate.Server(sql.FieldNotIn(FieldCloud, vs...))
+}
+
+// CloudGT applies the GT predicate on the "cloud" field.
+func CloudGT(v string) predicate.Server {
+	return predicate.Server(sql.FieldGT(FieldCloud, v))
+}
+
+// CloudGTE applies the GTE predicate on the "cloud" field.
+func CloudGTE(v string) predicate.Server {
+	return predicate.Server(sql.FieldGTE(FieldCloud, v))
+}
+
+// CloudLT applies the LT predicate on the "cloud" field.
+func CloudLT(v string) predicate.Server {
+	return predicate.Server(sql.FieldLT(FieldCloud, v))
+}
+
+// CloudLTE applies the LTE predicate on the "cloud" field.
+func CloudLTE(v string) predicate.Server {
+	return predicate.Server(sql.FieldLTE(FieldCloud, v))
+}
+
+// CloudContains applies the Contains predicate on the "cloud" field.
+func CloudContains(v string) predicate.Server {
+	return predicate.Server(sql.FieldContains(FieldCloud, v))
+}
+
+// CloudHasPrefix applies the HasPrefix predicate on the "cloud" field.
+func CloudHasPrefix(v string) predicate.Server {
+	return predicate.Server(sql.FieldHasPrefix(FieldCloud, v))
+}
+
+// CloudHasSuffix applies the HasSuffix predicate on the "cloud" field.
+func CloudHasSuffix(v string) predicate.Server {
+	return predicate.Server(sql.FieldHasSuffix(FieldCloud, v))
+}
+
+// CloudEqualFold applies the EqualFold predicate on the "cloud" field.
+func CloudEqualFold(v string) predicate.Server {
+	return predicate.Server(sql.FieldEqualFold(FieldCloud, v))
+}
+
+// CloudContainsFold applies the ContainsFold predicate on the "cloud" field.
+func CloudContainsFold(v string) predicate.Server {
+	return predicate.Server(sql.FieldContainsFold(FieldCloud, v))
 }
 
 // RevisionEQ applies the EQ predicate on the "revision" field.

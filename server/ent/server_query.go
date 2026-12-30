@@ -299,12 +299,12 @@ func (_q *ServerQuery) WithRegistrationTokens(opts ...func(*RegistrationTokenQue
 // Example:
 //
 //	var v []struct {
-//		Name string `json:"name,omitempty"`
+//		Code string `json:"code,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Server.Query().
-//		GroupBy(server.FieldName).
+//		GroupBy(server.FieldCode).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *ServerQuery) GroupBy(field string, fields ...string) *ServerGroupBy {
@@ -322,11 +322,11 @@ func (_q *ServerQuery) GroupBy(field string, fields ...string) *ServerGroupBy {
 // Example:
 //
 //	var v []struct {
-//		Name string `json:"name,omitempty"`
+//		Code string `json:"code,omitempty"`
 //	}
 //
 //	client.Server.Query().
-//		Select(server.FieldName).
+//		Select(server.FieldCode).
 //		Scan(ctx, &v)
 func (_q *ServerQuery) Select(fields ...string) *ServerSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

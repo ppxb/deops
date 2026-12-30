@@ -658,8 +658,10 @@ type ServerMutation struct {
 	op                         Op
 	typ                        string
 	id                         *int
+	code                       *string
 	name                       *string
-	location                   *string
+	room                       *string
+	cloud                      *string
 	revision                   *int
 	addrevision                *int
 	ingest_token_hash          *string
@@ -773,6 +775,55 @@ func (m *ServerMutation) IDs(ctx context.Context) ([]int, error) {
 	}
 }
 
+// SetCode sets the "code" field.
+func (m *ServerMutation) SetCode(s string) {
+	m.code = &s
+}
+
+// Code returns the value of the "code" field in the mutation.
+func (m *ServerMutation) Code() (r string, exists bool) {
+	v := m.code
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCode returns the old "code" field's value of the Server entity.
+// If the Server object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMutation) OldCode(ctx context.Context) (v *string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCode is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCode requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCode: %w", err)
+	}
+	return oldValue.Code, nil
+}
+
+// ClearCode clears the value of the "code" field.
+func (m *ServerMutation) ClearCode() {
+	m.code = nil
+	m.clearedFields[server.FieldCode] = struct{}{}
+}
+
+// CodeCleared returns if the "code" field was cleared in this mutation.
+func (m *ServerMutation) CodeCleared() bool {
+	_, ok := m.clearedFields[server.FieldCode]
+	return ok
+}
+
+// ResetCode resets all changes to the "code" field.
+func (m *ServerMutation) ResetCode() {
+	m.code = nil
+	delete(m.clearedFields, server.FieldCode)
+}
+
 // SetName sets the "name" field.
 func (m *ServerMutation) SetName(s string) {
 	m.name = &s
@@ -809,40 +860,76 @@ func (m *ServerMutation) ResetName() {
 	m.name = nil
 }
 
-// SetLocation sets the "location" field.
-func (m *ServerMutation) SetLocation(s string) {
-	m.location = &s
+// SetRoom sets the "room" field.
+func (m *ServerMutation) SetRoom(s string) {
+	m.room = &s
 }
 
-// Location returns the value of the "location" field in the mutation.
-func (m *ServerMutation) Location() (r string, exists bool) {
-	v := m.location
+// Room returns the value of the "room" field in the mutation.
+func (m *ServerMutation) Room() (r string, exists bool) {
+	v := m.room
 	if v == nil {
 		return
 	}
 	return *v, true
 }
 
-// OldLocation returns the old "location" field's value of the Server entity.
+// OldRoom returns the old "room" field's value of the Server entity.
 // If the Server object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ServerMutation) OldLocation(ctx context.Context) (v string, err error) {
+func (m *ServerMutation) OldRoom(ctx context.Context) (v string, err error) {
 	if !m.op.Is(OpUpdateOne) {
-		return v, errors.New("OldLocation is only allowed on UpdateOne operations")
+		return v, errors.New("OldRoom is only allowed on UpdateOne operations")
 	}
 	if m.id == nil || m.oldValue == nil {
-		return v, errors.New("OldLocation requires an ID field in the mutation")
+		return v, errors.New("OldRoom requires an ID field in the mutation")
 	}
 	oldValue, err := m.oldValue(ctx)
 	if err != nil {
-		return v, fmt.Errorf("querying old value for OldLocation: %w", err)
+		return v, fmt.Errorf("querying old value for OldRoom: %w", err)
 	}
-	return oldValue.Location, nil
+	return oldValue.Room, nil
 }
 
-// ResetLocation resets all changes to the "location" field.
-func (m *ServerMutation) ResetLocation() {
-	m.location = nil
+// ResetRoom resets all changes to the "room" field.
+func (m *ServerMutation) ResetRoom() {
+	m.room = nil
+}
+
+// SetCloud sets the "cloud" field.
+func (m *ServerMutation) SetCloud(s string) {
+	m.cloud = &s
+}
+
+// Cloud returns the value of the "cloud" field in the mutation.
+func (m *ServerMutation) Cloud() (r string, exists bool) {
+	v := m.cloud
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldCloud returns the old "cloud" field's value of the Server entity.
+// If the Server object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMutation) OldCloud(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldCloud is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldCloud requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldCloud: %w", err)
+	}
+	return oldValue.Cloud, nil
+}
+
+// ResetCloud resets all changes to the "cloud" field.
+func (m *ServerMutation) ResetCloud() {
+	m.cloud = nil
 }
 
 // SetRevision sets the "revision" field.
@@ -1172,12 +1259,18 @@ func (m *ServerMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ServerMutation) Fields() []string {
-	fields := make([]string, 0, 7)
+	fields := make([]string, 0, 9)
+	if m.code != nil {
+		fields = append(fields, server.FieldCode)
+	}
 	if m.name != nil {
 		fields = append(fields, server.FieldName)
 	}
-	if m.location != nil {
-		fields = append(fields, server.FieldLocation)
+	if m.room != nil {
+		fields = append(fields, server.FieldRoom)
+	}
+	if m.cloud != nil {
+		fields = append(fields, server.FieldCloud)
 	}
 	if m.revision != nil {
 		fields = append(fields, server.FieldRevision)
@@ -1202,10 +1295,14 @@ func (m *ServerMutation) Fields() []string {
 // schema.
 func (m *ServerMutation) Field(name string) (ent.Value, bool) {
 	switch name {
+	case server.FieldCode:
+		return m.Code()
 	case server.FieldName:
 		return m.Name()
-	case server.FieldLocation:
-		return m.Location()
+	case server.FieldRoom:
+		return m.Room()
+	case server.FieldCloud:
+		return m.Cloud()
 	case server.FieldRevision:
 		return m.Revision()
 	case server.FieldIngestTokenHash:
@@ -1225,10 +1322,14 @@ func (m *ServerMutation) Field(name string) (ent.Value, bool) {
 // database failed.
 func (m *ServerMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
 	switch name {
+	case server.FieldCode:
+		return m.OldCode(ctx)
 	case server.FieldName:
 		return m.OldName(ctx)
-	case server.FieldLocation:
-		return m.OldLocation(ctx)
+	case server.FieldRoom:
+		return m.OldRoom(ctx)
+	case server.FieldCloud:
+		return m.OldCloud(ctx)
 	case server.FieldRevision:
 		return m.OldRevision(ctx)
 	case server.FieldIngestTokenHash:
@@ -1248,6 +1349,13 @@ func (m *ServerMutation) OldField(ctx context.Context, name string) (ent.Value, 
 // type.
 func (m *ServerMutation) SetField(name string, value ent.Value) error {
 	switch name {
+	case server.FieldCode:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCode(v)
+		return nil
 	case server.FieldName:
 		v, ok := value.(string)
 		if !ok {
@@ -1255,12 +1363,19 @@ func (m *ServerMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetName(v)
 		return nil
-	case server.FieldLocation:
+	case server.FieldRoom:
 		v, ok := value.(string)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
-		m.SetLocation(v)
+		m.SetRoom(v)
+		return nil
+	case server.FieldCloud:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetCloud(v)
 		return nil
 	case server.FieldRevision:
 		v, ok := value.(int)
@@ -1342,6 +1457,9 @@ func (m *ServerMutation) AddField(name string, value ent.Value) error {
 // mutation.
 func (m *ServerMutation) ClearedFields() []string {
 	var fields []string
+	if m.FieldCleared(server.FieldCode) {
+		fields = append(fields, server.FieldCode)
+	}
 	if m.FieldCleared(server.FieldIngestTokenHash) {
 		fields = append(fields, server.FieldIngestTokenHash)
 	}
@@ -1365,6 +1483,9 @@ func (m *ServerMutation) FieldCleared(name string) bool {
 // error if the field is not defined in the schema.
 func (m *ServerMutation) ClearField(name string) error {
 	switch name {
+	case server.FieldCode:
+		m.ClearCode()
+		return nil
 	case server.FieldIngestTokenHash:
 		m.ClearIngestTokenHash()
 		return nil
@@ -1382,11 +1503,17 @@ func (m *ServerMutation) ClearField(name string) error {
 // It returns an error if the field is not defined in the schema.
 func (m *ServerMutation) ResetField(name string) error {
 	switch name {
+	case server.FieldCode:
+		m.ResetCode()
+		return nil
 	case server.FieldName:
 		m.ResetName()
 		return nil
-	case server.FieldLocation:
-		m.ResetLocation()
+	case server.FieldRoom:
+		m.ResetRoom()
+		return nil
+	case server.FieldCloud:
+		m.ResetCloud()
 		return nil
 	case server.FieldRevision:
 		m.ResetRevision()

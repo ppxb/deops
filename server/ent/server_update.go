@@ -29,6 +29,26 @@ func (_u *ServerUpdate) Where(ps ...predicate.Server) *ServerUpdate {
 	return _u
 }
 
+// SetCode sets the "code" field.
+func (_u *ServerUpdate) SetCode(v string) *ServerUpdate {
+	_u.mutation.SetCode(v)
+	return _u
+}
+
+// SetNillableCode sets the "code" field if the given value is not nil.
+func (_u *ServerUpdate) SetNillableCode(v *string) *ServerUpdate {
+	if v != nil {
+		_u.SetCode(*v)
+	}
+	return _u
+}
+
+// ClearCode clears the value of the "code" field.
+func (_u *ServerUpdate) ClearCode() *ServerUpdate {
+	_u.mutation.ClearCode()
+	return _u
+}
+
 // SetName sets the "name" field.
 func (_u *ServerUpdate) SetName(v string) *ServerUpdate {
 	_u.mutation.SetName(v)
@@ -43,16 +63,30 @@ func (_u *ServerUpdate) SetNillableName(v *string) *ServerUpdate {
 	return _u
 }
 
-// SetLocation sets the "location" field.
-func (_u *ServerUpdate) SetLocation(v string) *ServerUpdate {
-	_u.mutation.SetLocation(v)
+// SetRoom sets the "room" field.
+func (_u *ServerUpdate) SetRoom(v string) *ServerUpdate {
+	_u.mutation.SetRoom(v)
 	return _u
 }
 
-// SetNillableLocation sets the "location" field if the given value is not nil.
-func (_u *ServerUpdate) SetNillableLocation(v *string) *ServerUpdate {
+// SetNillableRoom sets the "room" field if the given value is not nil.
+func (_u *ServerUpdate) SetNillableRoom(v *string) *ServerUpdate {
 	if v != nil {
-		_u.SetLocation(*v)
+		_u.SetRoom(*v)
+	}
+	return _u
+}
+
+// SetCloud sets the "cloud" field.
+func (_u *ServerUpdate) SetCloud(v string) *ServerUpdate {
+	_u.mutation.SetCloud(v)
+	return _u
+}
+
+// SetNillableCloud sets the "cloud" field if the given value is not nil.
+func (_u *ServerUpdate) SetNillableCloud(v *string) *ServerUpdate {
+	if v != nil {
+		_u.SetCloud(*v)
 	}
 	return _u
 }
@@ -228,11 +262,20 @@ func (_u *ServerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 			}
 		}
 	}
+	if value, ok := _u.mutation.Code(); ok {
+		_spec.SetField(server.FieldCode, field.TypeString, value)
+	}
+	if _u.mutation.CodeCleared() {
+		_spec.ClearField(server.FieldCode, field.TypeString)
+	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(server.FieldName, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Location(); ok {
-		_spec.SetField(server.FieldLocation, field.TypeString, value)
+	if value, ok := _u.mutation.Room(); ok {
+		_spec.SetField(server.FieldRoom, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Cloud(); ok {
+		_spec.SetField(server.FieldCloud, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Revision(); ok {
 		_spec.SetField(server.FieldRevision, field.TypeInt, value)
@@ -323,6 +366,26 @@ type ServerUpdateOne struct {
 	mutation *ServerMutation
 }
 
+// SetCode sets the "code" field.
+func (_u *ServerUpdateOne) SetCode(v string) *ServerUpdateOne {
+	_u.mutation.SetCode(v)
+	return _u
+}
+
+// SetNillableCode sets the "code" field if the given value is not nil.
+func (_u *ServerUpdateOne) SetNillableCode(v *string) *ServerUpdateOne {
+	if v != nil {
+		_u.SetCode(*v)
+	}
+	return _u
+}
+
+// ClearCode clears the value of the "code" field.
+func (_u *ServerUpdateOne) ClearCode() *ServerUpdateOne {
+	_u.mutation.ClearCode()
+	return _u
+}
+
 // SetName sets the "name" field.
 func (_u *ServerUpdateOne) SetName(v string) *ServerUpdateOne {
 	_u.mutation.SetName(v)
@@ -337,16 +400,30 @@ func (_u *ServerUpdateOne) SetNillableName(v *string) *ServerUpdateOne {
 	return _u
 }
 
-// SetLocation sets the "location" field.
-func (_u *ServerUpdateOne) SetLocation(v string) *ServerUpdateOne {
-	_u.mutation.SetLocation(v)
+// SetRoom sets the "room" field.
+func (_u *ServerUpdateOne) SetRoom(v string) *ServerUpdateOne {
+	_u.mutation.SetRoom(v)
 	return _u
 }
 
-// SetNillableLocation sets the "location" field if the given value is not nil.
-func (_u *ServerUpdateOne) SetNillableLocation(v *string) *ServerUpdateOne {
+// SetNillableRoom sets the "room" field if the given value is not nil.
+func (_u *ServerUpdateOne) SetNillableRoom(v *string) *ServerUpdateOne {
 	if v != nil {
-		_u.SetLocation(*v)
+		_u.SetRoom(*v)
+	}
+	return _u
+}
+
+// SetCloud sets the "cloud" field.
+func (_u *ServerUpdateOne) SetCloud(v string) *ServerUpdateOne {
+	_u.mutation.SetCloud(v)
+	return _u
+}
+
+// SetNillableCloud sets the "cloud" field if the given value is not nil.
+func (_u *ServerUpdateOne) SetNillableCloud(v *string) *ServerUpdateOne {
+	if v != nil {
+		_u.SetCloud(*v)
 	}
 	return _u
 }
@@ -552,11 +629,20 @@ func (_u *ServerUpdateOne) sqlSave(ctx context.Context) (_node *Server, err erro
 			}
 		}
 	}
+	if value, ok := _u.mutation.Code(); ok {
+		_spec.SetField(server.FieldCode, field.TypeString, value)
+	}
+	if _u.mutation.CodeCleared() {
+		_spec.ClearField(server.FieldCode, field.TypeString)
+	}
 	if value, ok := _u.mutation.Name(); ok {
 		_spec.SetField(server.FieldName, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.Location(); ok {
-		_spec.SetField(server.FieldLocation, field.TypeString, value)
+	if value, ok := _u.mutation.Room(); ok {
+		_spec.SetField(server.FieldRoom, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.Cloud(); ok {
+		_spec.SetField(server.FieldCloud, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Revision(); ok {
 		_spec.SetField(server.FieldRevision, field.TypeInt, value)

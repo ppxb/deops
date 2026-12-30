@@ -34,8 +34,10 @@ var (
 	// ServersColumns holds the columns for the "servers" table.
 	ServersColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "code", Type: field.TypeString, Unique: true, Nullable: true},
 		{Name: "name", Type: field.TypeString},
-		{Name: "location", Type: field.TypeString, Default: ""},
+		{Name: "room", Type: field.TypeString, Default: ""},
+		{Name: "cloud", Type: field.TypeString, Default: ""},
 		{Name: "revision", Type: field.TypeInt, Default: 1},
 		{Name: "ingest_token_hash", Type: field.TypeString, Unique: true, Nullable: true},
 		{Name: "registered_at", Type: field.TypeTime, Nullable: true},

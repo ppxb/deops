@@ -12,31 +12,40 @@ import { RequiredMark } from '@/components/required-mark'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { DrawerFooter } from '@/components/ui/drawer'
-import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
+import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
+import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
 import { toast } from '@/components/ui/toast'
 import {
   assetServerKeys,
   createServer,
+  SERVER_CLOUD_OPTIONS,
+  SERVER_ROOM_OPTIONS,
   updateServer,
   type CreateServerResp,
+  type ServerCloud,
   type ServerReq,
-  type ServerResp
+  type ServerResp,
+  type ServerRoom
 } from '@/lib/api/asset-server'
 
 import { formatServerTime } from './server-display'
 
+const isServerRoom = (value: string): boolean => value === 'gov_cloud' || value === 'other'
+
 const formSchema = z.object({
   name: z.string().trim().min(1, '请输入服务器名称').max(100, '服务器名称不能超过 100 个字符'),
-  location: z.string().trim().max(100, '位置不能超过 100 个字符')
+  room: z.string().refine(isServerRoom, '请选择机房'),
+  cloud: z.string()
 })
 
 type FormValues = z.infer<typeof formSchema>
 
 const EMPTY_FORM: FormValues = {
   name: '',
-  location: ''
+  room: '',
+  cloud: ''
 }
 
 interface ServerFormDrawerProps {
@@ -51,6 +60,7 @@ export function ServerFormDrawer({ server, open, onClose }: ServerFormDrawerProp
   const queryClient = useQueryClient()
   const formRef = React.useRef<HTMLFormElement>(null)
   const [created, setCreated] = React.useState<CreateServerResp | null>(null)
+  const [cloudError, setCloudError] = React.useState<string | null>(null)
   const isEdit = server !== null
 
   const form = useForm({
@@ -58,7 +68,11 @@ export function ServerFormDrawer({ server, open, onClose }: ServerFormDrawerProp
     validationLogic: revalidateLogic(),
     validators: { onDynamic: formSchema },
     onSubmit: async ({ value }) => {
-      const body: ServerReq = { name: value.name.trim(), location: value.location.trim() }
+      const body: ServerReq = {
+        name: value.name.trim(),
+        room: value.room as ServerRoom,
+        cloud: value.room === 'gov_cloud' ? (value.cloud as ServerCloud) : ''
+      }
 
       try {
         if (server) {
@@ -86,7 +100,10 @@ export function ServerFormDrawer({ server, open, onClose }: ServerFormDrawerProp
     }
 
     setCreated(null)
-    form.reset(server ? { name: server.name, location: server.location } : EMPTY_FORM, { keepDefaultValues: true })
+    setCloudError(null)
+    form.reset(server ? { name: server.name, room: server.room, cloud: server.cloud } : EMPTY_FORM, {
+      keepDefaultValues: true
+    })
   }, [open, server, form])
 
   const close = () => {
@@ -98,7 +115,15 @@ export function ServerFormDrawer({ server, open, onClose }: ServerFormDrawerProp
   }
 
   const submit = async () => {
+    const values = form.state.values
+    const nextCloudError = values.room === 'gov_cloud' && !values.cloud ? '请选择云平台' : null
+    setCloudError(nextCloudError)
+
     await form.validate('submit')
+    if (nextCloudError) {
+      return
+    }
+
     await form.handleSubmit()
 
     requestAnimationFrame(() => {
@@ -111,6 +136,7 @@ export function ServerFormDrawer({ server, open, onClose }: ServerFormDrawerProp
       open={open}
       onClose={close}
       title={created ? '服务器已登记' : isEdit ? '编辑服务器' : '新增服务器'}
+      description={isEdit && server ? `服务器 ID：${server.code}` : undefined}
       icon={<Server className="size-4" />}
       width={36}
       canClose={() => !form.state.isSubmitting}
@@ -118,7 +144,9 @@ export function ServerFormDrawer({ server, open, onClose }: ServerFormDrawerProp
       {created ? (
         <>
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain p-4 text-sm">
-            <p>服务器「{created.server.name}」已创建，请在目标机执行以下注册命令：</p>
+            <p>
+              服务器「{created.server.name}」已创建（ID：{created.server.code}），请在目标机执行以下注册命令：
+            </p>
 
             <div className="flex flex-col gap-1.5">
               <span className="text-xs font-medium text-muted-foreground">注册命令</span>
@@ -187,28 +215,93 @@ export function ServerFormDrawer({ server, open, onClose }: ServerFormDrawerProp
                 }}
               </form.Field>
 
-              <form.Field name="location" validators={{ onDynamic: formSchema.shape.location }}>
+              <form.Field name="room" validators={{ onDynamic: formSchema.shape.room }}>
                 {field => {
                   const invalid = field.state.meta.errors.length > 0
 
                   return (
                     <Field className="gap-1.5" data-invalid={invalid}>
-                      <FieldLabel>位置</FieldLabel>
-                      <Input
-                        name="location"
+                      <FieldLabel>
+                        机房
+                        <RequiredMark />
+                      </FieldLabel>
+                      <Select
+                        items={SERVER_ROOM_OPTIONS}
                         value={field.state.value}
-                        onChange={event => field.handleChange(event.target.value)}
-                        onBlur={field.handleBlur}
-                        maxLength={100}
-                        placeholder="例如：东区机房"
-                        aria-invalid={invalid}
-                      />
-                      <FieldDescription>用于区分机房或区域</FieldDescription>
+                        onValueChange={value => {
+                          const next = value ?? ''
+                          field.handleChange(next)
+                          if (next !== 'gov_cloud') {
+                            form.setFieldValue('cloud', '')
+                          }
+                          setCloudError(null)
+                        }}
+                      >
+                        <SelectTrigger className="w-full" aria-invalid={invalid}>
+                          <SelectValue placeholder="请选择机房" />
+                        </SelectTrigger>
+                        <SelectContent alignItemWithTrigger={false}>
+                          <SelectGroup>
+                            {SERVER_ROOM_OPTIONS.map(option => (
+                              <SelectItem key={option.value} value={option.value}>
+                                {option.label}
+                              </SelectItem>
+                            ))}
+                          </SelectGroup>
+                        </SelectContent>
+                      </Select>
                       <FieldError errors={field.state.meta.errors} />
                     </Field>
                   )
                 }}
               </form.Field>
+
+              <form.Subscribe selector={state => state.values.room}>
+                {room =>
+                  room === 'gov_cloud' ? (
+                    <form.Field name="cloud">
+                      {field => {
+                        const invalid = Boolean(cloudError) || field.state.meta.errors.length > 0
+
+                        return (
+                          <Field className="gap-1.5" data-invalid={invalid}>
+                            <FieldLabel>
+                              云平台
+                              <RequiredMark />
+                            </FieldLabel>
+                            <Select
+                              items={SERVER_CLOUD_OPTIONS}
+                              value={field.state.value}
+                              onValueChange={value => {
+                                field.handleChange(value ?? '')
+                                setCloudError(null)
+                              }}
+                            >
+                              <SelectTrigger className="w-full" aria-invalid={invalid}>
+                                <SelectValue placeholder="请选择云平台" />
+                              </SelectTrigger>
+                              <SelectContent alignItemWithTrigger={false}>
+                                <SelectGroup>
+                                  {SERVER_CLOUD_OPTIONS.map(option => (
+                                    <SelectItem key={option.value} value={option.value}>
+                                      {option.label}
+                                    </SelectItem>
+                                  ))}
+                                </SelectGroup>
+                              </SelectContent>
+                            </Select>
+                            {cloudError ? (
+                              <FieldError>{cloudError}</FieldError>
+                            ) : (
+                              <FieldError errors={field.state.meta.errors} />
+                            )}
+                          </Field>
+                        )
+                      }}
+                    </form.Field>
+                  ) : null
+                }
+              </form.Subscribe>
             </div>
           </div>
 

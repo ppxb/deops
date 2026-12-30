@@ -27,19 +27,23 @@ func init() {
 	serverFields := schema.Server{}.Fields()
 	_ = serverFields
 	// serverDescName is the schema descriptor for name field.
-	serverDescName := serverFields[0].Descriptor()
+	serverDescName := serverFields[1].Descriptor()
 	// server.NameValidator is a validator for the "name" field. It is called by the builders before save.
 	server.NameValidator = serverDescName.Validators[0].(func(string) error)
-	// serverDescLocation is the schema descriptor for location field.
-	serverDescLocation := serverFields[1].Descriptor()
-	// server.DefaultLocation holds the default value on creation for the location field.
-	server.DefaultLocation = serverDescLocation.Default.(string)
+	// serverDescRoom is the schema descriptor for room field.
+	serverDescRoom := serverFields[2].Descriptor()
+	// server.DefaultRoom holds the default value on creation for the room field.
+	server.DefaultRoom = serverDescRoom.Default.(string)
+	// serverDescCloud is the schema descriptor for cloud field.
+	serverDescCloud := serverFields[3].Descriptor()
+	// server.DefaultCloud holds the default value on creation for the cloud field.
+	server.DefaultCloud = serverDescCloud.Default.(string)
 	// serverDescRevision is the schema descriptor for revision field.
-	serverDescRevision := serverFields[2].Descriptor()
+	serverDescRevision := serverFields[4].Descriptor()
 	// server.DefaultRevision holds the default value on creation for the revision field.
 	server.DefaultRevision = serverDescRevision.Default.(int)
 	// serverDescCreatedAt is the schema descriptor for created_at field.
-	serverDescCreatedAt := serverFields[6].Descriptor()
+	serverDescCreatedAt := serverFields[8].Descriptor()
 	// server.DefaultCreatedAt holds the default value on creation for the created_at field.
 	server.DefaultCreatedAt = serverDescCreatedAt.Default.(func() time.Time)
 	userFields := schema.User{}.Fields()

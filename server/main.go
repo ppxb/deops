@@ -56,6 +56,9 @@ func main() {
 	if err := ensureAdmin(ctx, client, strings.TrimSpace(cfg.AdminUsername), cfg.AdminPassword); err != nil {
 		log.Fatalf("admin user: %v", err)
 	}
+	if err := ensureServerCodes(ctx, client); err != nil {
+		log.Fatalf("server codes: %v", err)
+	}
 
 	vmClient := &http.Client{Timeout: 10 * time.Second}
 	if cfg.VMInsecureTLS {

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -31,12 +32,36 @@ func TestServerStatus(t *testing.T) {
 	}
 }
 
-func TestNormalizeServerInput(t *testing.T) {
-	name, location, message := normalizeServerInput("  数据库 01 ", " 东区机房 ")
-	if message != "" || name != "数据库 01" || location != "东区机房" {
-		t.Fatalf("normalizeServerInput = %q, %q, %q", name, location, message)
+func TestNormalizeServerInputRoomAndCloud(t *testing.T) {
+	name, room, cloud, message := normalizeServerInput(" 数据库 01 ", " gov_cloud ", " h3c ")
+	if message != "" || name != "数据库 01" || room != roomGovCloud || cloud != cloudH3C {
+		t.Fatalf("valid input = %q, %q, %q, %q", name, room, cloud, message)
 	}
-	if _, _, message := normalizeServerInput("   ", ""); message == "" {
+	if _, _, _, message := normalizeServerInput("   ", roomOther, ""); message == "" {
 		t.Fatal("expected blank name to be rejected")
+	}
+	if _, _, _, message := normalizeServerInput("x", "", ""); message == "" {
+		t.Fatal("expected missing room to be rejected")
+	}
+	if _, _, _, message := normalizeServerInput("x", roomGovCloud, ""); message == "" {
+		t.Fatal("expected missing cloud under gov_cloud to be rejected")
+	}
+	if _, _, cloud, message := normalizeServerInput("x", roomOther, cloudH3C); message != "" || cloud != "" {
+		t.Fatalf("other room should clear cloud, got %q, %q", cloud, message)
+	}
+}
+
+func TestNewServerCode(t *testing.T) {
+	code, err := newServerCode()
+	if err != nil {
+		t.Fatalf("newServerCode: %v", err)
+	}
+	if len(code) != len("SRV-")+12 || !strings.HasPrefix(code, "SRV-") {
+		t.Fatalf("unexpected code format: %q", code)
+	}
+	for _, c := range code[len("SRV-"):] {
+		if !(c >= '0' && c <= '9') && !(c >= 'A' && c <= 'F') {
+			t.Fatalf("unexpected character %q in code %q", c, code)
+		}
 	}
 }

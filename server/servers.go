@@ -1,6 +1,9 @@
 package main
 
 import (
+	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"fmt"
 	"net/http"
 	"strconv"
@@ -17,12 +20,21 @@ const (
 	registrationTokenTTL = 30 * time.Minute
 	onlineWindow         = 45 * time.Second
 	waitingWindow        = 90 * time.Second
+
+	roomGovCloud = "gov_cloud"
+	roomOther    = "other"
+
+	cloudH3C    = "h3c"
+	cloudSugon  = "sugon"
+	cloudInspur = "inspur"
 )
 
 type serverRow struct {
 	ID           int        `json:"id"`
+	Code         string     `json:"code"`
 	Name         string     `json:"name"`
-	Location     string     `json:"location"`
+	Room         string     `json:"room"`
+	Cloud        string     `json:"cloud"`
 	Status       string     `json:"status"`
 	Revision     int        `json:"revision"`
 	RegisteredAt *time.Time `json:"registeredAt"`
@@ -53,15 +65,49 @@ func serverStatus(registeredAt, lastSeenAt *time.Time, now time.Time) string {
 	return "failed"
 }
 
+// newServerCode returns the readable, unique server ID shown to users, for example
+// `SRV-3F9A2C7D1B4E`.
+func newServerCode() (string, error) {
+	buffer := make([]byte, 6)
+	if _, err := rand.Read(buffer); err != nil {
+		return "", err
+	}
+	return "SRV-" + strings.ToUpper(hex.EncodeToString(buffer)), nil
+}
+
+// ensureServerCodes backfills the readable ID for servers created before the code field existed.
+func ensureServerCodes(ctx context.Context, client *ent.Client) error {
+	items, err := client.Server.Query().
+		Where(entserver.Or(entserver.CodeIsNil(), entserver.CodeEQ(""))).
+		All(ctx)
+	if err != nil {
+		return err
+	}
+	for _, item := range items {
+		code, err := newServerCode()
+		if err != nil {
+			return err
+		}
+		if _, err := client.Server.UpdateOneID(item.ID).SetCode(code).Save(ctx); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func serverRowFromEntity(item *ent.Server, now time.Time) serverRow {
 	row := serverRow{
 		ID:           item.ID,
 		Name:         item.Name,
-		Location:     item.Location,
+		Room:         item.Room,
+		Cloud:        item.Cloud,
 		Revision:     item.Revision,
 		RegisteredAt: item.RegisteredAt,
 		LastSeenAt:   item.LastSeenAt,
 		CreatedAt:    item.CreatedAt,
+	}
+	if item.Code != nil {
+		row.Code = *item.Code
 	}
 	row.Status = serverStatus(row.RegisteredAt, row.LastSeenAt, now)
 	return row
@@ -69,16 +115,26 @@ func serverRowFromEntity(item *ent.Server, now time.Time) serverRow {
 
 // normalizeServerInput trims and validates the shared create/update payload; a non-empty
 // message means the input is invalid.
-func normalizeServerInput(name, location string) (string, string, string) {
+func normalizeServerInput(name, room, cloud string) (string, string, string, string) {
 	name = strings.TrimSpace(name)
-	location = strings.TrimSpace(location)
+	room = strings.TrimSpace(room)
+	cloud = strings.TrimSpace(cloud)
 	if name == "" || len([]rune(name)) > 100 {
-		return "", "", "服务器名称不能为空且不超过 100 个字符"
+		return "", "", "", "服务器名称不能为空且不超过 100 个字符"
 	}
-	if len([]rune(location)) > 100 {
-		return "", "", "位置不能超过 100 个字符"
+	switch room {
+	case roomGovCloud:
+		switch cloud {
+		case cloudH3C, cloudSugon, cloudInspur:
+		default:
+			return "", "", "", "请选择政务云下的云平台"
+		}
+	case roomOther:
+		cloud = ""
+	default:
+		return "", "", "", "请选择机房"
 	}
-	return name, location, ""
+	return name, room, cloud, ""
 }
 
 func queryPositiveInt(c *gin.Context, key string, fallback int) int {
@@ -89,21 +145,21 @@ func queryPositiveInt(c *gin.Context, key string, fallback int) int {
 	return value
 }
 
-// handleListServers serves `GET /asset/server` with page/size pagination and a name/location search.
+// handleListServers serves `GET /asset/server` with page/size pagination and a name/ID search.
 func (a *app) handleListServers(c *gin.Context) {
 	page := queryPositiveInt(c, "page", 1)
 	size := queryPositiveInt(c, "size", 10)
 	if size > 100 {
 		size = 100
 	}
-	name := strings.TrimSpace(c.Query("name"))
+	keyword := strings.TrimSpace(c.Query("name"))
 
 	ctx := c.Request.Context()
 	query := a.client.Server.Query()
-	if name != "" {
+	if keyword != "" {
 		query = query.Where(entserver.Or(
-			entserver.NameContainsFold(name),
-			entserver.LocationContainsFold(name),
+			entserver.NameContainsFold(keyword),
+			entserver.CodeContainsFold(keyword),
 		))
 	}
 	total, err := query.Clone().Count(ctx)
@@ -129,17 +185,23 @@ func (a *app) handleListServers(c *gin.Context) {
 // registration token whose command lets the target host enroll itself.
 func (a *app) handleCreateServer(c *gin.Context) {
 	var request struct {
-		Name     string `json:"name"`
-		Location string `json:"location"`
+		Name  string `json:"name"`
+		Room  string `json:"room"`
+		Cloud string `json:"cloud"`
 	}
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)
 	if err := c.ShouldBindJSON(&request); err != nil {
 		respondError(c, http.StatusBadRequest, codeBadRequest, "invalid request body")
 		return
 	}
-	name, location, message := normalizeServerInput(request.Name, request.Location)
+	name, room, cloud, message := normalizeServerInput(request.Name, request.Room, request.Cloud)
 	if message != "" {
 		respondError(c, http.StatusBadRequest, codeBadRequest, message)
+		return
+	}
+	code, err := newServerCode()
+	if err != nil {
+		respondError(c, http.StatusInternalServerError, codeServerError, "failed to create server ID")
 		return
 	}
 	token, err := randomToken()
@@ -155,7 +217,12 @@ func (a *app) handleCreateServer(c *gin.Context) {
 		return
 	}
 	defer func() { _ = tx.Rollback() }()
-	created, err := tx.Server.Create().SetName(name).SetLocation(location).Save(ctx)
+	created, err := tx.Server.Create().
+		SetCode(code).
+		SetName(name).
+		SetRoom(room).
+		SetCloud(cloud).
+		Save(ctx)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, codeServerError, "failed to create server")
 		return
@@ -182,7 +249,7 @@ func (a *app) handleCreateServer(c *gin.Context) {
 	})
 }
 
-// handleUpdateServer serves `PUT /asset/server/:id` to edit a server's name and location.
+// handleUpdateServer serves `PUT /asset/server/:id` to edit a server's name, room and cloud.
 func (a *app) handleUpdateServer(c *gin.Context) {
 	id, err := strconv.Atoi(c.Param("id"))
 	if err != nil || id <= 0 {
@@ -190,20 +257,25 @@ func (a *app) handleUpdateServer(c *gin.Context) {
 		return
 	}
 	var request struct {
-		Name     string `json:"name"`
-		Location string `json:"location"`
+		Name  string `json:"name"`
+		Room  string `json:"room"`
+		Cloud string `json:"cloud"`
 	}
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)
 	if err := c.ShouldBindJSON(&request); err != nil {
 		respondError(c, http.StatusBadRequest, codeBadRequest, "invalid request body")
 		return
 	}
-	name, location, message := normalizeServerInput(request.Name, request.Location)
+	name, room, cloud, message := normalizeServerInput(request.Name, request.Room, request.Cloud)
 	if message != "" {
 		respondError(c, http.StatusBadRequest, codeBadRequest, message)
 		return
 	}
-	updated, err := a.client.Server.UpdateOneID(id).SetName(name).SetLocation(location).Save(c.Request.Context())
+	updated, err := a.client.Server.UpdateOneID(id).
+		SetName(name).
+		SetRoom(room).
+		SetCloud(cloud).
+		Save(c.Request.Context())
 	if err != nil {
 		if ent.IsNotFound(err) {
 			respondError(c, http.StatusNotFound, codeNotFound, "服务器不存在")

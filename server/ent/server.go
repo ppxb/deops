@@ -17,10 +17,14 @@ type Server struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID int `json:"id,omitempty"`
+	// Code holds the value of the "code" field.
+	Code *string `json:"code,omitempty"`
 	// Name holds the value of the "name" field.
 	Name string `json:"name,omitempty"`
-	// Location holds the value of the "location" field.
-	Location string `json:"location,omitempty"`
+	// Room holds the value of the "room" field.
+	Room string `json:"room,omitempty"`
+	// Cloud holds the value of the "cloud" field.
+	Cloud string `json:"cloud,omitempty"`
 	// Revision holds the value of the "revision" field.
 	Revision int `json:"revision,omitempty"`
 	// IngestTokenHash holds the value of the "ingest_token_hash" field.
@@ -62,7 +66,7 @@ func (*Server) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case server.FieldID, server.FieldRevision:
 			values[i] = new(sql.NullInt64)
-		case server.FieldName, server.FieldLocation, server.FieldIngestTokenHash:
+		case server.FieldCode, server.FieldName, server.FieldRoom, server.FieldCloud, server.FieldIngestTokenHash:
 			values[i] = new(sql.NullString)
 		case server.FieldRegisteredAt, server.FieldLastSeenAt, server.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -87,17 +91,30 @@ func (_m *Server) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int(value.Int64)
+		case server.FieldCode:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field code", values[i])
+			} else if value.Valid {
+				_m.Code = new(string)
+				*_m.Code = value.String
+			}
 		case server.FieldName:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field name", values[i])
 			} else if value.Valid {
 				_m.Name = value.String
 			}
-		case server.FieldLocation:
+		case server.FieldRoom:
 			if value, ok := values[i].(*sql.NullString); !ok {
-				return fmt.Errorf("unexpected type %T for field location", values[i])
+				return fmt.Errorf("unexpected type %T for field room", values[i])
 			} else if value.Valid {
-				_m.Location = value.String
+				_m.Room = value.String
+			}
+		case server.FieldCloud:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field cloud", values[i])
+			} else if value.Valid {
+				_m.Cloud = value.String
 			}
 		case server.FieldRevision:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -173,11 +190,19 @@ func (_m *Server) String() string {
 	var builder strings.Builder
 	builder.WriteString("Server(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	if v := _m.Code; v != nil {
+		builder.WriteString("code=")
+		builder.WriteString(*v)
+	}
+	builder.WriteString(", ")
 	builder.WriteString("name=")
 	builder.WriteString(_m.Name)
 	builder.WriteString(", ")
-	builder.WriteString("location=")
-	builder.WriteString(_m.Location)
+	builder.WriteString("room=")
+	builder.WriteString(_m.Room)
+	builder.WriteString(", ")
+	builder.WriteString("cloud=")
+	builder.WriteString(_m.Cloud)
 	builder.WriteString(", ")
 	builder.WriteString("revision=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Revision))

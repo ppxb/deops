@@ -21,22 +21,50 @@ type ServerCreate struct {
 	hooks    []Hook
 }
 
+// SetCode sets the "code" field.
+func (_c *ServerCreate) SetCode(v string) *ServerCreate {
+	_c.mutation.SetCode(v)
+	return _c
+}
+
+// SetNillableCode sets the "code" field if the given value is not nil.
+func (_c *ServerCreate) SetNillableCode(v *string) *ServerCreate {
+	if v != nil {
+		_c.SetCode(*v)
+	}
+	return _c
+}
+
 // SetName sets the "name" field.
 func (_c *ServerCreate) SetName(v string) *ServerCreate {
 	_c.mutation.SetName(v)
 	return _c
 }
 
-// SetLocation sets the "location" field.
-func (_c *ServerCreate) SetLocation(v string) *ServerCreate {
-	_c.mutation.SetLocation(v)
+// SetRoom sets the "room" field.
+func (_c *ServerCreate) SetRoom(v string) *ServerCreate {
+	_c.mutation.SetRoom(v)
 	return _c
 }
 
-// SetNillableLocation sets the "location" field if the given value is not nil.
-func (_c *ServerCreate) SetNillableLocation(v *string) *ServerCreate {
+// SetNillableRoom sets the "room" field if the given value is not nil.
+func (_c *ServerCreate) SetNillableRoom(v *string) *ServerCreate {
 	if v != nil {
-		_c.SetLocation(*v)
+		_c.SetRoom(*v)
+	}
+	return _c
+}
+
+// SetCloud sets the "cloud" field.
+func (_c *ServerCreate) SetCloud(v string) *ServerCreate {
+	_c.mutation.SetCloud(v)
+	return _c
+}
+
+// SetNillableCloud sets the "cloud" field if the given value is not nil.
+func (_c *ServerCreate) SetNillableCloud(v *string) *ServerCreate {
+	if v != nil {
+		_c.SetCloud(*v)
 	}
 	return _c
 }
@@ -161,9 +189,13 @@ func (_c *ServerCreate) ExecX(ctx context.Context) {
 
 // defaults sets the default values of the builder before save.
 func (_c *ServerCreate) defaults() {
-	if _, ok := _c.mutation.Location(); !ok {
-		v := server.DefaultLocation
-		_c.mutation.SetLocation(v)
+	if _, ok := _c.mutation.Room(); !ok {
+		v := server.DefaultRoom
+		_c.mutation.SetRoom(v)
+	}
+	if _, ok := _c.mutation.Cloud(); !ok {
+		v := server.DefaultCloud
+		_c.mutation.SetCloud(v)
 	}
 	if _, ok := _c.mutation.Revision(); !ok {
 		v := server.DefaultRevision
@@ -185,8 +217,11 @@ func (_c *ServerCreate) check() error {
 			return &ValidationError{Name: "name", err: fmt.Errorf(`ent: validator failed for field "Server.name": %w`, err)}
 		}
 	}
-	if _, ok := _c.mutation.Location(); !ok {
-		return &ValidationError{Name: "location", err: errors.New(`ent: missing required field "Server.location"`)}
+	if _, ok := _c.mutation.Room(); !ok {
+		return &ValidationError{Name: "room", err: errors.New(`ent: missing required field "Server.room"`)}
+	}
+	if _, ok := _c.mutation.Cloud(); !ok {
+		return &ValidationError{Name: "cloud", err: errors.New(`ent: missing required field "Server.cloud"`)}
 	}
 	if _, ok := _c.mutation.Revision(); !ok {
 		return &ValidationError{Name: "revision", err: errors.New(`ent: missing required field "Server.revision"`)}
@@ -220,13 +255,21 @@ func (_c *ServerCreate) createSpec() (*Server, *sqlgraph.CreateSpec) {
 		_node = &Server{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(server.Table, sqlgraph.NewFieldSpec(server.FieldID, field.TypeInt))
 	)
+	if value, ok := _c.mutation.Code(); ok {
+		_spec.SetField(server.FieldCode, field.TypeString, value)
+		_node.Code = &value
+	}
 	if value, ok := _c.mutation.Name(); ok {
 		_spec.SetField(server.FieldName, field.TypeString, value)
 		_node.Name = value
 	}
-	if value, ok := _c.mutation.Location(); ok {
-		_spec.SetField(server.FieldLocation, field.TypeString, value)
-		_node.Location = value
+	if value, ok := _c.mutation.Room(); ok {
+		_spec.SetField(server.FieldRoom, field.TypeString, value)
+		_node.Room = value
+	}
+	if value, ok := _c.mutation.Cloud(); ok {
+		_spec.SetField(server.FieldCloud, field.TypeString, value)
+		_node.Cloud = value
 	}
 	if value, ok := _c.mutation.Revision(); ok {
 		_spec.SetField(server.FieldRevision, field.TypeInt, value)

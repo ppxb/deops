@@ -3,11 +3,21 @@ import type { PageResp } from '@/lib/api/types'
 
 export type ServerStatus = 'waiting' | 'online' | 'failed'
 
+/** 机房：政务云，或没有下级云平台的其他机房。 */
+export type ServerRoom = 'gov_cloud' | 'other'
+
+/** 政务云下的云平台。 */
+export type ServerCloud = 'h3c' | 'sugon' | 'inspur'
+
 /** One row of `GET /asset/server`. */
 export interface ServerResp {
+  /** Internal numeric key. */
   id: number
+  /** System-generated readable ID, for example `SRV-3F9A2C7D1B4E`. */
+  code: string
   name: string
-  location: string
+  room: ServerRoom | ''
+  cloud: ServerCloud | ''
   status: ServerStatus
   revision: number
   registeredAt: string | null
@@ -18,13 +28,14 @@ export interface ServerResp {
 export type ServerQuery = {
   page: number
   size: number
-  /** Matches the server name or location. */
+  /** Matches the server name or readable ID. */
   name?: string
 }
 
 export type ServerReq = {
   name: string
-  location: string
+  room: ServerRoom
+  cloud: ServerCloud | ''
 }
 
 /** `POST /asset/server` returns the created server plus its one-time registration command. */
@@ -41,6 +52,28 @@ export const SERVER_STATUS_LABELS: Record<ServerStatus, string> = {
   failed: '采集失败'
 }
 
+export const SERVER_ROOM_LABELS: Record<ServerRoom, string> = {
+  gov_cloud: '政务云',
+  other: '其他'
+}
+
+export const SERVER_CLOUD_LABELS: Record<ServerCloud, string> = {
+  h3c: '华三云',
+  sugon: '曙光云',
+  inspur: '浪潮云'
+}
+
+export const SERVER_ROOM_OPTIONS = [
+  { value: 'gov_cloud', label: '政务云' },
+  { value: 'other', label: '其他' }
+]
+
+export const SERVER_CLOUD_OPTIONS = [
+  { value: 'h3c', label: '华三云' },
+  { value: 'sugon', label: '曙光云' },
+  { value: 'inspur', label: '浪潮云' }
+]
+
 /** One page of registered servers. */
 export function listServers(query: ServerQuery, signal?: AbortSignal) {
   return http.get<PageResp<ServerResp>>('/asset/server', { query, signal })
@@ -51,7 +84,7 @@ export function createServer(body: ServerReq) {
   return http.post<CreateServerResp>('/asset/server', body)
 }
 
-/** Edits a server's name and location. */
+/** Edits a server's name, room and cloud platform. */
 export function updateServer(id: number, body: ServerReq) {
   return http.put<ServerResp>(`/asset/server/${id}`, body)
 }

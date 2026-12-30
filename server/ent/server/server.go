@@ -14,10 +14,14 @@ const (
 	Label = "server"
 	// FieldID holds the string denoting the id field in the database.
 	FieldID = "id"
+	// FieldCode holds the string denoting the code field in the database.
+	FieldCode = "code"
 	// FieldName holds the string denoting the name field in the database.
 	FieldName = "name"
-	// FieldLocation holds the string denoting the location field in the database.
-	FieldLocation = "location"
+	// FieldRoom holds the string denoting the room field in the database.
+	FieldRoom = "room"
+	// FieldCloud holds the string denoting the cloud field in the database.
+	FieldCloud = "cloud"
 	// FieldRevision holds the string denoting the revision field in the database.
 	FieldRevision = "revision"
 	// FieldIngestTokenHash holds the string denoting the ingest_token_hash field in the database.
@@ -44,8 +48,10 @@ const (
 // Columns holds all SQL columns for server fields.
 var Columns = []string{
 	FieldID,
+	FieldCode,
 	FieldName,
-	FieldLocation,
+	FieldRoom,
+	FieldCloud,
 	FieldRevision,
 	FieldIngestTokenHash,
 	FieldRegisteredAt,
@@ -66,8 +72,10 @@ func ValidColumn(column string) bool {
 var (
 	// NameValidator is a validator for the "name" field. It is called by the builders before save.
 	NameValidator func(string) error
-	// DefaultLocation holds the default value on creation for the "location" field.
-	DefaultLocation string
+	// DefaultRoom holds the default value on creation for the "room" field.
+	DefaultRoom string
+	// DefaultCloud holds the default value on creation for the "cloud" field.
+	DefaultCloud string
 	// DefaultRevision holds the default value on creation for the "revision" field.
 	DefaultRevision int
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -82,14 +90,24 @@ func ByID(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldID, opts...).ToFunc()
 }
 
+// ByCode orders the results by the code field.
+func ByCode(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCode, opts...).ToFunc()
+}
+
 // ByName orders the results by the name field.
 func ByName(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldName, opts...).ToFunc()
 }
 
-// ByLocation orders the results by the location field.
-func ByLocation(opts ...sql.OrderTermOption) OrderOption {
-	return sql.OrderByField(FieldLocation, opts...).ToFunc()
+// ByRoom orders the results by the room field.
+func ByRoom(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldRoom, opts...).ToFunc()
+}
+
+// ByCloud orders the results by the cloud field.
+func ByCloud(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldCloud, opts...).ToFunc()
 }
 
 // ByRevision orders the results by the revision field.

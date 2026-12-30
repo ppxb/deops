@@ -22,8 +22,10 @@ import { ServerFormDrawer } from './server-form-drawer'
 
 const SKELETON_WIDTHS: Record<string, string> = {
   index: 'mx-auto w-6',
+  code: 'w-32',
   name: 'w-32',
-  location: 'w-24',
+  room: 'w-16',
+  cloud: 'w-16',
   status: 'mx-auto w-20 rounded-full',
   lastSeenAt: 'w-32',
   registeredAt: 'w-32',
@@ -99,7 +101,7 @@ export function ServerList() {
   const filters = (
     <TableSearch
       className="col-span-2 h-8 w-full sm:w-64"
-      placeholder="搜索服务器名称或位置"
+      placeholder="搜索服务器名称或 ID"
       clearable
       onSearch={handleSearch}
     />

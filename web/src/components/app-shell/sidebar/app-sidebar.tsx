@@ -5,7 +5,6 @@ import { useShallow } from 'zustand/react/shallow'
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
@@ -17,7 +16,6 @@ import type { MenuGroup } from '@/navigation/menu'
 import { usePreferencesStore } from '@/stores/preferences/preferences-provider'
 
 import { NavMain } from './nav-main'
-import { SupportCarousel } from './support-carousel'
 
 export function AppSidebar({
   showBrand = true,
@@ -55,9 +53,6 @@ export function AppSidebar({
       <SidebarContent className="scroll-fade-y">
         <NavMain items={groups} />
       </SidebarContent>
-      <SidebarFooter>
-        <SupportCarousel />
-      </SidebarFooter>
     </Sidebar>
   )
 }

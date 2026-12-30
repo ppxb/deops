@@ -16,7 +16,14 @@ import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui
 import { Input } from '@/components/ui/input'
 import { Spinner } from '@/components/ui/spinner'
 import { toast } from '@/components/ui/toast'
-import { assetServerKeys, createServer, type CreateServerResp } from '@/lib/api/asset-server'
+import {
+  assetServerKeys,
+  createServer,
+  updateServer,
+  type CreateServerResp,
+  type ServerReq,
+  type ServerResp
+} from '@/lib/api/asset-server'
 
 import { formatServerTime } from './server-display'
 
@@ -33,23 +40,36 @@ const EMPTY_FORM: FormValues = {
 }
 
 interface ServerFormDrawerProps {
+  /** The server being edited, or `null` to create one. */
+  readonly server: ServerResp | null
   readonly open: boolean
   readonly onClose: () => void
 }
 
-/** Create a server and show the one-time registration command the target host must run. */
-export function ServerFormDrawer({ open, onClose }: ServerFormDrawerProps) {
+/** Create a server (showing the one-time registration command) or edit an existing one. */
+export function ServerFormDrawer({ server, open, onClose }: ServerFormDrawerProps) {
   const queryClient = useQueryClient()
   const formRef = React.useRef<HTMLFormElement>(null)
   const [created, setCreated] = React.useState<CreateServerResp | null>(null)
+  const isEdit = server !== null
 
   const form = useForm({
     defaultValues: EMPTY_FORM,
     validationLogic: revalidateLogic(),
     validators: { onDynamic: formSchema },
     onSubmit: async ({ value }) => {
+      const body: ServerReq = { name: value.name.trim(), location: value.location.trim() }
+
       try {
-        const result = await createServer({ name: value.name.trim(), location: value.location.trim() })
+        if (server) {
+          await updateServer(server.id, body)
+          onClose()
+          void queryClient.invalidateQueries({ queryKey: assetServerKeys.lists() })
+          toast.add({ title: '修改成功', type: 'success' })
+          return
+        }
+
+        const result = await createServer(body)
         setCreated(result)
         void queryClient.invalidateQueries({ queryKey: assetServerKeys.lists() })
         toast.add({ title: '服务器已登记', type: 'success' })
@@ -59,13 +79,21 @@ export function ServerFormDrawer({ open, onClose }: ServerFormDrawerProps) {
     }
   })
 
+  // Refill the form whenever the drawer opens for a different record (or for a new create).
+  React.useEffect(() => {
+    if (!open) {
+      return
+    }
+
+    setCreated(null)
+    form.reset(server ? { name: server.name, location: server.location } : EMPTY_FORM, { keepDefaultValues: true })
+  }, [open, server, form])
+
   const close = () => {
     if (form.state.isSubmitting) {
       return
     }
 
-    setCreated(null)
-    form.reset(EMPTY_FORM, { keepDefaultValues: true })
     onClose()
   }
 
@@ -82,7 +110,7 @@ export function ServerFormDrawer({ open, onClose }: ServerFormDrawerProps) {
     <EntityDrawer
       open={open}
       onClose={close}
-      title={created ? '服务器已登记' : '新增服务器'}
+      title={created ? '服务器已登记' : isEdit ? '编辑服务器' : '新增服务器'}
       icon={<Server className="size-4" />}
       width={36}
       canClose={() => !form.state.isSubmitting}
@@ -150,7 +178,7 @@ export function ServerFormDrawer({ open, onClose }: ServerFormDrawerProps) {
                         onChange={event => field.handleChange(event.target.value)}
                         onBlur={field.handleBlur}
                         maxLength={100}
-                        placeholder="例如：数据库 01"
+                        placeholder="请输入服务器名称"
                         aria-invalid={invalid}
                       />
                       <FieldError errors={field.state.meta.errors} />
@@ -175,7 +203,7 @@ export function ServerFormDrawer({ open, onClose }: ServerFormDrawerProps) {
                         placeholder="例如：东区机房"
                         aria-invalid={invalid}
                       />
-                      <FieldDescription>可选，用于区分机房或区域</FieldDescription>
+                      <FieldDescription>用于区分机房或区域</FieldDescription>
                       <FieldError errors={field.state.meta.errors} />
                     </Field>
                   )
@@ -195,8 +223,10 @@ export function ServerFormDrawer({ open, onClose }: ServerFormDrawerProps) {
                     {isSubmitting ? (
                       <>
                         <Spinner />
-                        提交中
+                        {isEdit ? '保存中' : '提交中'}
                       </>
+                    ) : isEdit ? (
+                      '保存'
                     ) : (
                       '生成注册命令'
                     )}

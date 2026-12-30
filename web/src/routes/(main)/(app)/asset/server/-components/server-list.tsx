@@ -15,7 +15,8 @@ import { usePermission } from '@/hooks/use-permission'
 import { assetServerKeys, listServers, type ServerQuery, type ServerResp } from '@/lib/api/asset-server'
 import type { PageResp } from '@/lib/api/types'
 
-import { createServerColumns } from './server-columns'
+import { createServerColumns, type ServerAction } from './server-columns'
+import { ServerDeleteDialog } from './server-delete-dialog'
 import { ServerDetailDrawer } from './server-detail-drawer'
 import { ServerFormDrawer } from './server-form-drawer'
 
@@ -33,14 +34,30 @@ const SKELETON_WIDTHS: Record<string, string> = {
 export function ServerList() {
   const { hasPermission } = usePermission()
   const canCreate = hasPermission('asset:server:create')
+  const canUpdate = hasPermission('asset:server:update')
+  const canDelete = hasPermission('asset:server:delete')
   const fullscreen = useFullscreenTransition()
 
   const [keyword, setKeyword] = React.useState('')
-  // One state per overlay: a null value means closed.
+  // One state per overlay: a null value means closed. The form drawer holds an object,
+  // because a null server there means 新增.
   const [detailServer, setDetailServer] = React.useState<ServerResp | null>(null)
-  const [formOpen, setFormOpen] = React.useState(false)
+  const [formTarget, setFormTarget] = React.useState<{ server: ServerResp | null } | null>(null)
+  const [deletingServer, setDeletingServer] = React.useState<ServerResp | null>(null)
 
-  const handleDetail = React.useCallback((server: ServerResp) => setDetailServer(server), [])
+  const handleAction = React.useCallback((action: ServerAction, server: ServerResp) => {
+    if (action === 'detail') {
+      setDetailServer(server)
+      return
+    }
+
+    if (action === 'edit') {
+      setFormTarget({ server })
+      return
+    }
+
+    setDeletingServer(server)
+  }, [])
 
   const buildQuery = React.useCallback(
     (pagination: PaginationState) => {
@@ -55,8 +72,8 @@ export function ServerList() {
   )
 
   const buildColumns = React.useCallback(
-    (rowOffset: number) => createServerColumns({ rowOffset, onDetail: handleDetail }),
-    [handleDetail]
+    (rowOffset: number) => createServerColumns({ rowOffset, canUpdate, canDelete, onAction: handleAction }),
+    [canUpdate, canDelete, handleAction]
   )
 
   const { query, table, resetPage, resetColumns } = useListTable<ServerResp, PageResp<ServerResp>>({
@@ -100,7 +117,7 @@ export function ServerList() {
       columnLabels={{ status: '状态', lastSeenAt: '最近上报', registeredAt: '注册时间', createdAt: '创建时间' }}
       actions={
         canCreate ? (
-          <Button className="w-full sm:w-auto" onClick={() => setFormOpen(true)}>
+          <Button className="w-full sm:w-auto" onClick={() => setFormTarget({ server: null })}>
             <Plus />
             新增服务器
           </Button>
@@ -113,7 +130,7 @@ export function ServerList() {
     <>
       <ListPageCard
         title="服务器"
-        description="登记服务器并生成一次性注册命令，接入探针后状态会自动更新"
+        description="登记并注册服务器"
         filters={filters}
         actions={actions}
         fullscreen={fullscreen}
@@ -137,7 +154,16 @@ export function ServerList() {
         open={detailServer !== null}
         onClose={() => setDetailServer(null)}
       />
-      <ServerFormDrawer open={formOpen} onClose={() => setFormOpen(false)} />
+      <ServerFormDrawer
+        server={formTarget?.server ?? null}
+        open={formTarget !== null}
+        onClose={() => setFormTarget(null)}
+      />
+      <ServerDeleteDialog
+        server={deletingServer}
+        open={deletingServer !== null}
+        onClose={() => setDeletingServer(null)}
+      />
     </>
   )
 }

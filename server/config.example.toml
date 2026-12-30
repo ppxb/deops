@@ -1,0 +1,18 @@
+listen = "127.0.0.1:3000"
+tls_cert = ""
+tls_key = ""
+public_url = "http://127.0.0.1:3000"
+vm_url = "http://127.0.0.1:8428"
+vm_insecure_skip_verify = false
+web_dir = ""
+jwt_secret = "replace-with-at-least-32-characters"
+admin_username = "admin"
+admin_password = "change-me"
+
+[database]
+host = "127.0.0.1"
+port = 5432
+user = "deops"
+password = "change-me"
+database = "deops"
+sslmode = "disable"

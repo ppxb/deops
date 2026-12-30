@@ -32,6 +32,8 @@ func (a *app) routes() *gin.Engine {
 	authorized.GET("/auth/user/route", a.handleUserRoutes)
 	authorized.GET("/asset/server", a.handleListServers)
 	authorized.POST("/asset/server", a.handleCreateServer)
+	authorized.PUT("/asset/server/:id", a.handleUpdateServer)
+	authorized.DELETE("/asset/server/:id", a.handleDeleteServer)
 
 	// Stubs for the existing dashboard shell.
 	authorized.GET("/dashboard/notice", a.handleDashboardNotices)

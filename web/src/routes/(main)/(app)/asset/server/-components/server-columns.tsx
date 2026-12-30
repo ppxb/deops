@@ -1,29 +1,88 @@
 import type { ColumnDef } from '@tanstack/react-table'
-import { Eye } from 'lucide-react'
+import { Eye, Pen, Trash2 } from 'lucide-react'
 
 import { RowActionsMenu } from '@/components/row-actions-menu'
 import { TextCell } from '@/components/text-cell'
 import { Button } from '@/components/ui/button'
+import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import type { ServerResp } from '@/lib/api/asset-server'
 import type { DataTableFeatures } from '@/lib/data-table-features'
 
 import { formatServerTime, ServerStatusBadge } from './server-display'
 
+/** The row actions the table raises. */
+export type ServerAction = 'detail' | 'edit' | 'delete'
+
 interface ServerColumnOptions {
   /** The index of the first row on the current page, so 序号 stays continuous. */
   readonly rowOffset: number
-  readonly onDetail: (server: ServerResp) => void
+  readonly canUpdate: boolean
+  readonly canDelete: boolean
+  readonly onAction: (action: ServerAction, server: ServerResp) => void
+}
+
+function RowActions({
+  server,
+  canUpdate,
+  canDelete,
+  onAction
+}: {
+  server: ServerResp
+  canUpdate: boolean
+  canDelete: boolean
+  onAction: (action: ServerAction, server: ServerResp) => void
+}) {
+  const hasMenu = canUpdate || canDelete
+
+  return (
+    <div className="flex items-center justify-center">
+      <RowActionsMenu
+        showMenu={hasMenu}
+        primary={
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label="服务器详情"
+            title="服务器详情"
+            onClick={() => onAction('detail', server)}
+          >
+            <Eye />
+          </Button>
+        }
+      >
+        {hasMenu ? (
+          <>
+            {canUpdate ? (
+              <DropdownMenuGroup>
+                <DropdownMenuItem onClick={() => onAction('edit', server)}>
+                  <Pen />
+                  编辑
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
+            ) : null}
+            {canUpdate && canDelete ? <DropdownMenuSeparator /> : null}
+            {canDelete ? (
+              <DropdownMenuItem variant="destructive" onClick={() => onAction('delete', server)}>
+                <Trash2 />
+                删除
+              </DropdownMenuItem>
+            ) : null}
+          </>
+        ) : null}
+      </RowActionsMenu>
+    </div>
+  )
 }
 
 /** Builds the column set of the server table. */
-export function createServerColumns({ rowOffset, onDetail }: ServerColumnOptions) {
+export function createServerColumns({ rowOffset, canUpdate, canDelete, onAction }: ServerColumnOptions) {
   const columns: ColumnDef<DataTableFeatures, ServerResp>[] = [
     {
       id: 'index',
       header: '序号',
       enableHiding: false,
       cell: ({ row }) => (
-        <div className="text-center text-sm text-muted-foreground tabular-nums">{rowOffset + row.index + 1}</div>
+        <div className="text-muted-foreground tabular-nums">{rowOffset + row.index + 1}</div>
       )
     },
     {
@@ -38,11 +97,9 @@ export function createServerColumns({ rowOffset, onDetail }: ServerColumnOptions
     },
     {
       accessorKey: 'status',
-      header: () => <div className="text-center">状态</div>,
+      header: () => <div >状态</div>,
       cell: ({ row }) => (
-        <div className="flex justify-center">
           <ServerStatusBadge status={row.original.status} />
-        </div>
       )
     },
     {
@@ -71,24 +128,7 @@ export function createServerColumns({ rowOffset, onDetail }: ServerColumnOptions
       header: () => <div className="text-center">操作</div>,
       enableHiding: false,
       cell: ({ row }) => (
-        <div className="flex items-center justify-center">
-          <RowActionsMenu
-            showMenu={false}
-            primary={
-              <Button
-                variant="ghost"
-                size="icon-sm"
-                aria-label="服务器详情"
-                title="服务器详情"
-                onClick={() => onDetail(row.original)}
-              >
-                <Eye />
-              </Button>
-            }
-          >
-            {null}
-          </RowActionsMenu>
-        </div>
+        <RowActions server={row.original} canUpdate={canUpdate} canDelete={canDelete} onAction={onAction} />
       )
     }
   ]

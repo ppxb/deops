@@ -5,6 +5,7 @@ dist/
 .tanstack
 todos.json
 .DS_Store
+server/config.toml
 server/config.json
 backups/
 .openidea/

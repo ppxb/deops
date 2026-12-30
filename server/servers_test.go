@@ -30,3 +30,13 @@ func TestServerStatus(t *testing.T) {
 		}
 	}
 }
+
+func TestNormalizeServerInput(t *testing.T) {
+	name, location, message := normalizeServerInput("  数据库 01 ", " 东区机房 ")
+	if message != "" || name != "数据库 01" || location != "东区机房" {
+		t.Fatalf("normalizeServerInput = %q, %q, %q", name, location, message)
+	}
+	if _, _, message := normalizeServerInput("   ", ""); message == "" {
+		t.Fatal("expected blank name to be rejected")
+	}
+}

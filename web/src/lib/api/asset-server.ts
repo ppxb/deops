@@ -22,7 +22,7 @@ export type ServerQuery = {
   name?: string
 }
 
-export type CreateServerReq = {
+export type ServerReq = {
   name: string
   location: string
 }
@@ -47,8 +47,18 @@ export function listServers(query: ServerQuery, signal?: AbortSignal) {
 }
 
 /** Registers a server and issues the one-time command that enrolls it. */
-export function createServer(body: CreateServerReq) {
+export function createServer(body: ServerReq) {
   return http.post<CreateServerResp>('/asset/server', body)
+}
+
+/** Edits a server's name and location. */
+export function updateServer(id: number, body: ServerReq) {
+  return http.put<ServerResp>(`/asset/server/${id}`, body)
+}
+
+/** Deletes a server and its pending registration tokens. */
+export function deleteServer(id: number) {
+  return http.del<void>(`/asset/server/${id}`)
 }
 
 export { assetServerKeys } from '@/lib/query-keys'

@@ -35,7 +35,7 @@ type app struct {
 }
 
 func main() {
-	configPath := flag.String("config", "config.json", "config file")
+	configPath := flag.String("config", "config.toml", "config file")
 	flag.Parse()
 	cfg, err := loadConfig(*configPath)
 	if err != nil {

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	ent "deops/server/ent"
+	entreg "deops/server/ent/registrationtoken"
 	entserver "deops/server/ent/server"
 	"github.com/gin-gonic/gin"
 )
@@ -52,6 +53,34 @@ func serverStatus(registeredAt, lastSeenAt *time.Time, now time.Time) string {
 	return "failed"
 }
 
+func serverRowFromEntity(item *ent.Server, now time.Time) serverRow {
+	row := serverRow{
+		ID:           item.ID,
+		Name:         item.Name,
+		Location:     item.Location,
+		Revision:     item.Revision,
+		RegisteredAt: item.RegisteredAt,
+		LastSeenAt:   item.LastSeenAt,
+		CreatedAt:    item.CreatedAt,
+	}
+	row.Status = serverStatus(row.RegisteredAt, row.LastSeenAt, now)
+	return row
+}
+
+// normalizeServerInput trims and validates the shared create/update payload; a non-empty
+// message means the input is invalid.
+func normalizeServerInput(name, location string) (string, string, string) {
+	name = strings.TrimSpace(name)
+	location = strings.TrimSpace(location)
+	if name == "" || len([]rune(name)) > 100 {
+		return "", "", "服务器名称不能为空且不超过 100 个字符"
+	}
+	if len([]rune(location)) > 100 {
+		return "", "", "位置不能超过 100 个字符"
+	}
+	return name, location, ""
+}
+
 func queryPositiveInt(c *gin.Context, key string, fallback int) int {
 	value, err := strconv.Atoi(c.Query(key))
 	if err != nil || value < 1 {
@@ -91,17 +120,7 @@ func (a *app) handleListServers(c *gin.Context) {
 	now := time.Now()
 	rows := make([]serverRow, 0, len(items))
 	for _, item := range items {
-		row := serverRow{
-			ID:           item.ID,
-			Name:         item.Name,
-			Location:     item.Location,
-			Revision:     item.Revision,
-			RegisteredAt: item.RegisteredAt,
-			LastSeenAt:   item.LastSeenAt,
-			CreatedAt:    item.CreatedAt,
-		}
-		row.Status = serverStatus(row.RegisteredAt, row.LastSeenAt, now)
-		rows = append(rows, row)
+		rows = append(rows, serverRowFromEntity(item, now))
 	}
 	respondOK(c, gin.H{"list": rows, "total": total})
 }
@@ -118,14 +137,9 @@ func (a *app) handleCreateServer(c *gin.Context) {
 		respondError(c, http.StatusBadRequest, codeBadRequest, "invalid request body")
 		return
 	}
-	request.Name = strings.TrimSpace(request.Name)
-	request.Location = strings.TrimSpace(request.Location)
-	if request.Name == "" || len([]rune(request.Name)) > 100 {
-		respondError(c, http.StatusBadRequest, codeBadRequest, "服务器名称不能为空且不超过 100 个字符")
-		return
-	}
-	if len([]rune(request.Location)) > 100 {
-		respondError(c, http.StatusBadRequest, codeBadRequest, "位置不能超过 100 个字符")
+	name, location, message := normalizeServerInput(request.Name, request.Location)
+	if message != "" {
+		respondError(c, http.StatusBadRequest, codeBadRequest, message)
 		return
 	}
 	token, err := randomToken()
@@ -141,7 +155,7 @@ func (a *app) handleCreateServer(c *gin.Context) {
 		return
 	}
 	defer func() { _ = tx.Rollback() }()
-	created, err := tx.Server.Create().SetName(request.Name).SetLocation(request.Location).Save(ctx)
+	created, err := tx.Server.Create().SetName(name).SetLocation(location).Save(ctx)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, codeServerError, "failed to create server")
 		return
@@ -160,21 +174,77 @@ func (a *app) handleCreateServer(c *gin.Context) {
 	}
 	registerURL := strings.TrimRight(a.publicURL, "/") + "/api/agent/register"
 	command := fmt.Sprintf("curl -sk -X POST %s -H 'Content-Type: application/json' -d '{\"token\":\"%s\"}'", registerURL, token)
-	c.JSON(http.StatusOK, apiResponse{
-		Success: true,
-		Code:    codeSuccess,
-		Data: createServerResponse{
-			Server: serverRow{
-				ID:        created.ID,
-				Name:      created.Name,
-				Location:  created.Location,
-				Status:    "waiting",
-				Revision:  created.Revision,
-				CreatedAt: created.CreatedAt,
-			},
-			Token:           token,
-			ExpiresAt:       expiresAt,
-			RegisterCommand: command,
-		},
+	respondOK(c, createServerResponse{
+		Server:          serverRowFromEntity(created, time.Now()),
+		Token:           token,
+		ExpiresAt:       expiresAt,
+		RegisterCommand: command,
 	})
+}
+
+// handleUpdateServer serves `PUT /asset/server/:id` to edit a server's name and location.
+func (a *app) handleUpdateServer(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id <= 0 {
+		respondError(c, http.StatusNotFound, codeNotFound, "服务器不存在")
+		return
+	}
+	var request struct {
+		Name     string `json:"name"`
+		Location string `json:"location"`
+	}
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)
+	if err := c.ShouldBindJSON(&request); err != nil {
+		respondError(c, http.StatusBadRequest, codeBadRequest, "invalid request body")
+		return
+	}
+	name, location, message := normalizeServerInput(request.Name, request.Location)
+	if message != "" {
+		respondError(c, http.StatusBadRequest, codeBadRequest, message)
+		return
+	}
+	updated, err := a.client.Server.UpdateOneID(id).SetName(name).SetLocation(location).Save(c.Request.Context())
+	if err != nil {
+		if ent.IsNotFound(err) {
+			respondError(c, http.StatusNotFound, codeNotFound, "服务器不存在")
+			return
+		}
+		respondError(c, http.StatusInternalServerError, codeServerError, "failed to update server")
+		return
+	}
+	respondOK(c, serverRowFromEntity(updated, time.Now()))
+}
+
+// handleDeleteServer serves `DELETE /asset/server/:id`; pending registration tokens go with it.
+func (a *app) handleDeleteServer(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil || id <= 0 {
+		respondError(c, http.StatusNotFound, codeNotFound, "服务器不存在")
+		return
+	}
+	ctx := c.Request.Context()
+	tx, err := a.client.Tx(ctx)
+	if err != nil {
+		respondError(c, http.StatusInternalServerError, codeServerError, "failed to start transaction")
+		return
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.RegistrationToken.Delete().Where(entreg.ServerIDEQ(id)).Exec(ctx); err != nil {
+		respondError(c, http.StatusInternalServerError, codeServerError, "failed to delete registration tokens")
+		return
+	}
+	affected, err := tx.Server.Delete().Where(entserver.ID(id)).Exec(ctx)
+	if err != nil {
+		respondError(c, http.StatusInternalServerError, codeServerError, "failed to delete server")
+		return
+	}
+	if affected == 0 {
+		respondError(c, http.StatusNotFound, codeNotFound, "服务器不存在")
+		return
+	}
+	if err := tx.Commit(); err != nil {
+		respondError(c, http.StatusInternalServerError, codeServerError, "failed to delete server")
+		return
+	}
+	respondOK(c, nil)
 }

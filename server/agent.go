@@ -183,6 +183,10 @@ func (a *app) handleRegister(c *gin.Context) {
 	}
 	serverEntity, err := tx.Server.Get(ctx, tokenEntity.ServerID)
 	if err != nil {
+		if ent.IsNotFound(err) {
+			abortError(c, http.StatusUnauthorized, "invalid or expired registration token")
+			return
+		}
 		abortError(c, http.StatusInternalServerError, "failed to load server")
 		return
 	}

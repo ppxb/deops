@@ -6,6 +6,12 @@ import (
 	"entgo.io/ent/dialect/sql"
 )
 
+// MonitorGroup is the predicate function for monitorgroup builders.
+type MonitorGroup func(*sql.Selector)
+
+// MonitorGroupServer is the predicate function for monitorgroupserver builders.
+type MonitorGroupServer func(*sql.Selector)
+
 // RegistrationToken is the predicate function for registrationtoken builders.
 type RegistrationToken func(*sql.Selector)
 

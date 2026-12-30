@@ -6,6 +6,7 @@ import type { FilePageQuery } from '@/lib/api/file'
 import type { JobQuery } from '@/lib/api/job'
 import type { JobLogQuery } from '@/lib/api/job-log'
 import type { LogPageQuery } from '@/lib/api/log'
+import type { MonitorRange } from '@/lib/api/monitor'
 import type { NoticePageQuery } from '@/lib/api/notice'
 import type { OnlineUserPageQuery } from '@/lib/api/online'
 import type { PackagePageQuery } from '@/lib/api/package'
@@ -157,6 +158,13 @@ export const onlineUserKeys = {
   all: ['monitor', 'online'] as const,
   lists: () => [...onlineUserKeys.all, 'list'] as const,
   list: (query?: OnlineUserPageQuery) => [...onlineUserKeys.lists(), query] as const
+}
+
+export const monitorKeys = {
+  all: ['monitor-server'] as const,
+  groups: () => [...monitorKeys.all, 'group'] as const,
+  overview: () => [...monitorKeys.all, 'overview'] as const,
+  detail: (id: number, range: MonitorRange) => [...monitorKeys.all, 'detail', id, range] as const
 }
 
 export const logKeys = {

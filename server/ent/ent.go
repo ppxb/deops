@@ -4,6 +4,8 @@ package ent
 
 import (
 	"context"
+	"deops/server/ent/monitorgroup"
+	"deops/server/ent/monitorgroupserver"
 	"deops/server/ent/registrationtoken"
 	"deops/server/ent/server"
 	"deops/server/ent/user"
@@ -75,9 +77,11 @@ var (
 func checkColumn(t, c string) error {
 	initCheck.Do(func() {
 		columnCheck = sql.NewColumnCheck(map[string]func(string) bool{
-			registrationtoken.Table: registrationtoken.ValidColumn,
-			server.Table:            server.ValidColumn,
-			user.Table:              user.ValidColumn,
+			monitorgroup.Table:       monitorgroup.ValidColumn,
+			monitorgroupserver.Table: monitorgroupserver.ValidColumn,
+			registrationtoken.Table:  registrationtoken.ValidColumn,
+			server.Table:             server.ValidColumn,
+			user.Table:               user.ValidColumn,
 		})
 	})
 	return columnCheck(t, c)

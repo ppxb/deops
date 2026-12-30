@@ -31,17 +31,12 @@ export function ServerDetailDrawer({ server, open, onClose }: ServerDetailDrawer
             </DetailField>
 
             <DetailField label="服务器名称" className="sm:col-span-2">
-              <span className="font-medium text-foreground">{server.name}</span>
+              <span className="text-foreground">{server.name}</span>
             </DetailField>
 
             <DetailField label="内网 IP">
               {server.internalIp ? (
-                <CopyableText
-                  value={server.internalIp}
-                  label="复制内网 IP"
-                  successMessage="内网 IP 已复制到剪贴板"
-                  className="font-mono"
-                />
+                <CopyableText value={server.internalIp} label="复制内网 IP" successMessage="内网 IP 已复制到剪贴板" />
               ) : (
                 <span>—</span>
               )}

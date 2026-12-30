@@ -22,6 +22,7 @@ import { Route as mainappDashboardSplatRouteImport } from './routes/(main)/(app)
 import { Route as mainappDashboardProfileRouteRouteImport } from './routes/(main)/(app)/dashboard/profile/route'
 import { Route as mainappMonitorLogRouteRouteImport } from './routes/(main)/(app)/monitor/log/route'
 import { Route as mainappMonitorOnlineRouteRouteImport } from './routes/(main)/(app)/monitor/online/route'
+import { Route as mainappMonitorServerRouteRouteImport } from './routes/(main)/(app)/monitor/server/route'
 import { Route as mainappOpenAppRouteRouteImport } from './routes/(main)/(app)/open/app/route'
 import { Route as mainappScheduleJobRouteRouteImport } from './routes/(main)/(app)/schedule/job/route'
 import { Route as mainappScheduleLogRouteRouteImport } from './routes/(main)/(app)/schedule/log/route'
@@ -101,6 +102,12 @@ const mainappMonitorOnlineRouteRoute =
   mainappMonitorOnlineRouteRouteImport.update({
     id: '/monitor/online',
     path: '/monitor/online',
+    getParentRoute: () => mainappRouteRoute,
+  } as any)
+const mainappMonitorServerRouteRoute =
+  mainappMonitorServerRouteRouteImport.update({
+    id: '/monitor/server',
+    path: '/monitor/server',
     getParentRoute: () => mainappRouteRoute,
   } as any)
 const mainappOpenAppRouteRoute = mainappOpenAppRouteRouteImport.update({
@@ -190,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/profile': typeof mainappDashboardProfileRouteRoute
   '/monitor/log': typeof mainappMonitorLogRouteRoute
   '/monitor/online': typeof mainappMonitorOnlineRouteRoute
+  '/monitor/server': typeof mainappMonitorServerRouteRoute
   '/open/app': typeof mainappOpenAppRouteRoute
   '/schedule/job': typeof mainappScheduleJobRouteRoute
   '/schedule/log': typeof mainappScheduleLogRouteRoute
@@ -218,6 +226,7 @@ export interface FileRoutesByTo {
   '/dashboard/profile': typeof mainappDashboardProfileRouteRoute
   '/monitor/log': typeof mainappMonitorLogRouteRoute
   '/monitor/online': typeof mainappMonitorOnlineRouteRoute
+  '/monitor/server': typeof mainappMonitorServerRouteRoute
   '/open/app': typeof mainappOpenAppRouteRoute
   '/schedule/job': typeof mainappScheduleJobRouteRoute
   '/schedule/log': typeof mainappScheduleLogRouteRoute
@@ -248,6 +257,7 @@ export interface FileRoutesById {
   '/(main)/(app)/dashboard/profile': typeof mainappDashboardProfileRouteRoute
   '/(main)/(app)/monitor/log': typeof mainappMonitorLogRouteRoute
   '/(main)/(app)/monitor/online': typeof mainappMonitorOnlineRouteRoute
+  '/(main)/(app)/monitor/server': typeof mainappMonitorServerRouteRoute
   '/(main)/(app)/open/app': typeof mainappOpenAppRouteRoute
   '/(main)/(app)/schedule/job': typeof mainappScheduleJobRouteRoute
   '/(main)/(app)/schedule/log': typeof mainappScheduleLogRouteRoute
@@ -278,6 +288,7 @@ export interface FileRouteTypes {
     | '/dashboard/profile'
     | '/monitor/log'
     | '/monitor/online'
+    | '/monitor/server'
     | '/open/app'
     | '/schedule/job'
     | '/schedule/log'
@@ -306,6 +317,7 @@ export interface FileRouteTypes {
     | '/dashboard/profile'
     | '/monitor/log'
     | '/monitor/online'
+    | '/monitor/server'
     | '/open/app'
     | '/schedule/job'
     | '/schedule/log'
@@ -335,6 +347,7 @@ export interface FileRouteTypes {
     | '/(main)/(app)/dashboard/profile'
     | '/(main)/(app)/monitor/log'
     | '/(main)/(app)/monitor/online'
+    | '/(main)/(app)/monitor/server'
     | '/(main)/(app)/open/app'
     | '/(main)/(app)/schedule/job'
     | '/(main)/(app)/schedule/log'
@@ -454,6 +467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof mainappMonitorOnlineRouteRouteImport
       parentRoute: typeof mainappRouteRoute
     }
+    '/(main)/(app)/monitor/server': {
+      id: '/(main)/(app)/monitor/server'
+      path: '/monitor/server'
+      fullPath: '/monitor/server'
+      preLoaderRoute: typeof mainappMonitorServerRouteRouteImport
+      parentRoute: typeof mainappRouteRoute
+    }
     '/(main)/(app)/open/app': {
       id: '/(main)/(app)/open/app'
       path: '/open/app'
@@ -561,6 +581,7 @@ interface mainappRouteRouteChildren {
   mainappDashboardProfileRouteRoute: typeof mainappDashboardProfileRouteRoute
   mainappMonitorLogRouteRoute: typeof mainappMonitorLogRouteRoute
   mainappMonitorOnlineRouteRoute: typeof mainappMonitorOnlineRouteRoute
+  mainappMonitorServerRouteRoute: typeof mainappMonitorServerRouteRoute
   mainappOpenAppRouteRoute: typeof mainappOpenAppRouteRoute
   mainappScheduleJobRouteRoute: typeof mainappScheduleJobRouteRoute
   mainappScheduleLogRouteRoute: typeof mainappScheduleLogRouteRoute
@@ -585,6 +606,7 @@ const mainappRouteRouteChildren: mainappRouteRouteChildren = {
   mainappDashboardProfileRouteRoute: mainappDashboardProfileRouteRoute,
   mainappMonitorLogRouteRoute: mainappMonitorLogRouteRoute,
   mainappMonitorOnlineRouteRoute: mainappMonitorOnlineRouteRoute,
+  mainappMonitorServerRouteRoute: mainappMonitorServerRouteRoute,
   mainappOpenAppRouteRoute: mainappOpenAppRouteRoute,
   mainappScheduleJobRouteRoute: mainappScheduleJobRouteRoute,
   mainappScheduleLogRouteRoute: mainappScheduleLogRouteRoute,

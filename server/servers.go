@@ -12,6 +12,7 @@ import (
 	"time"
 
 	ent "deops/server/ent"
+	entgroupserver "deops/server/ent/monitorgroupserver"
 	entreg "deops/server/ent/registrationtoken"
 	entserver "deops/server/ent/server"
 	"github.com/gin-gonic/gin"
@@ -201,10 +202,9 @@ func (a *app) handleListServers(c *gin.Context) {
 // registration token whose command lets the target host enroll itself.
 func (a *app) handleCreateServer(c *gin.Context) {
 	var request struct {
-		Name       string `json:"name"`
-		Room       string `json:"room"`
-		Cloud      string `json:"cloud"`
-		InternalIP string `json:"internalIp"`
+		Name  string `json:"name"`
+		Room  string `json:"room"`
+		Cloud string `json:"cloud"`
 	}
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)
 	if err := c.ShouldBindJSON(&request); err != nil {
@@ -212,11 +212,6 @@ func (a *app) handleCreateServer(c *gin.Context) {
 		return
 	}
 	name, room, cloud, message := normalizeServerInput(request.Name, request.Room, request.Cloud)
-	if message != "" {
-		respondError(c, http.StatusBadRequest, codeBadRequest, message)
-		return
-	}
-	internalIP, message := normalizeInternalIP(request.InternalIP)
 	if message != "" {
 		respondError(c, http.StatusBadRequest, codeBadRequest, message)
 		return
@@ -244,7 +239,6 @@ func (a *app) handleCreateServer(c *gin.Context) {
 		SetName(name).
 		SetRoom(room).
 		SetCloud(cloud).
-		SetInternalIP(internalIP).
 		Save(ctx)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, codeServerError, "failed to create server")
@@ -280,10 +274,9 @@ func (a *app) handleUpdateServer(c *gin.Context) {
 		return
 	}
 	var request struct {
-		Name       string `json:"name"`
-		Room       string `json:"room"`
-		Cloud      string `json:"cloud"`
-		InternalIP string `json:"internalIp"`
+		Name  string `json:"name"`
+		Room  string `json:"room"`
+		Cloud string `json:"cloud"`
 	}
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)
 	if err := c.ShouldBindJSON(&request); err != nil {
@@ -295,16 +288,10 @@ func (a *app) handleUpdateServer(c *gin.Context) {
 		respondError(c, http.StatusBadRequest, codeBadRequest, message)
 		return
 	}
-	internalIP, message := normalizeInternalIP(request.InternalIP)
-	if message != "" {
-		respondError(c, http.StatusBadRequest, codeBadRequest, message)
-		return
-	}
 	updated, err := a.client.Server.UpdateOneID(id).
 		SetName(name).
 		SetRoom(room).
 		SetCloud(cloud).
-		SetInternalIP(internalIP).
 		Save(c.Request.Context())
 	if err != nil {
 		if ent.IsNotFound(err) {
@@ -333,6 +320,10 @@ func (a *app) handleDeleteServer(c *gin.Context) {
 	defer func() { _ = tx.Rollback() }()
 	if _, err := tx.RegistrationToken.Delete().Where(entreg.ServerIDEQ(id)).Exec(ctx); err != nil {
 		respondError(c, http.StatusInternalServerError, codeServerError, "failed to delete registration tokens")
+		return
+	}
+	if _, err := tx.MonitorGroupServer.Delete().Where(entgroupserver.ServerIDEQ(id)).Exec(ctx); err != nil {
+		respondError(c, http.StatusInternalServerError, codeServerError, "failed to delete monitor group memberships")
 		return
 	}
 	affected, err := tx.Server.Delete().Where(entserver.ID(id)).Exec(ctx)

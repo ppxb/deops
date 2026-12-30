@@ -91,7 +91,7 @@ export function createServerColumns({ rowOffset, canUpdate, canDelete, onAction 
     {
       accessorKey: 'name',
       header: '名称',
-      cell: ({ row }) => <TextCell value={row.original.name} className="font-medium text-foreground" />
+      cell: ({ row }) => <TextCell value={row.original.name} className="text-foreground" />
     },
     {
       accessorKey: 'internalIp',

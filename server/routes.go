@@ -35,6 +35,15 @@ func (a *app) routes() *gin.Engine {
 	authorized.PUT("/asset/server/:id", a.handleUpdateServer)
 	authorized.DELETE("/asset/server/:id", a.handleDeleteServer)
 
+	authorized.GET("/monitor/group", a.handleListMonitorGroups)
+	authorized.POST("/monitor/group", a.handleCreateMonitorGroup)
+	authorized.PUT("/monitor/group/:id", a.handleUpdateMonitorGroup)
+	authorized.DELETE("/monitor/group/:id", a.handleDeleteMonitorGroup)
+	authorized.POST("/monitor/group/:id/server", a.handleAddMonitorGroupServers)
+	authorized.DELETE("/monitor/group/:id/server/:serverId", a.handleRemoveMonitorGroupServer)
+	authorized.GET("/monitor/server/overview", a.handleMonitorOverview)
+	authorized.GET("/monitor/server/:id/metrics", a.handleMonitorServerDetail)
+
 	// Stubs for the existing dashboard shell.
 	authorized.GET("/dashboard/notice", a.handleDashboardNotices)
 	authorized.GET("/dashboard/analysis/overview/pv", a.handleDashboardOverview)

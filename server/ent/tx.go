@@ -12,6 +12,10 @@ import (
 // Tx is a transactional client that is created by calling Client.Tx().
 type Tx struct {
 	config
+	// MonitorGroup is the client for interacting with the MonitorGroup builders.
+	MonitorGroup *MonitorGroupClient
+	// MonitorGroupServer is the client for interacting with the MonitorGroupServer builders.
+	MonitorGroupServer *MonitorGroupServerClient
 	// RegistrationToken is the client for interacting with the RegistrationToken builders.
 	RegistrationToken *RegistrationTokenClient
 	// Server is the client for interacting with the Server builders.
@@ -149,6 +153,8 @@ func (tx *Tx) Client() *Client {
 }
 
 func (tx *Tx) init() {
+	tx.MonitorGroup = NewMonitorGroupClient(tx.config)
+	tx.MonitorGroupServer = NewMonitorGroupServerClient(tx.config)
 	tx.RegistrationToken = NewRegistrationTokenClient(tx.config)
 	tx.Server = NewServerClient(tx.config)
 	tx.User = NewUserClient(tx.config)
@@ -161,7 +167,7 @@ func (tx *Tx) init() {
 // of them in order to commit or rollback the transaction.
 //
 // If a closed transaction is embedded in one of the generated entities, and the entity
-// applies a query, for example: RegistrationToken.QueryXXX(), the query will be executed
+// applies a query, for example: MonitorGroup.QueryXXX(), the query will be executed
 // through the driver which created this transaction.
 //
 // Note that txDriver is not goroutine safe.

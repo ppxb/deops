@@ -3,6 +3,8 @@
 package ent
 
 import (
+	"deops/server/ent/monitorgroup"
+	"deops/server/ent/monitorgroupserver"
 	"deops/server/ent/registrationtoken"
 	"deops/server/ent/schema"
 	"deops/server/ent/server"
@@ -14,6 +16,22 @@ import (
 // (default values, validators, hooks and policies) and stitches it
 // to their package variables.
 func init() {
+	monitorgroupFields := schema.MonitorGroup{}.Fields()
+	_ = monitorgroupFields
+	// monitorgroupDescName is the schema descriptor for name field.
+	monitorgroupDescName := monitorgroupFields[0].Descriptor()
+	// monitorgroup.NameValidator is a validator for the "name" field. It is called by the builders before save.
+	monitorgroup.NameValidator = monitorgroupDescName.Validators[0].(func(string) error)
+	// monitorgroupDescCreatedAt is the schema descriptor for created_at field.
+	monitorgroupDescCreatedAt := monitorgroupFields[1].Descriptor()
+	// monitorgroup.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorgroup.DefaultCreatedAt = monitorgroupDescCreatedAt.Default.(func() time.Time)
+	monitorgroupserverFields := schema.MonitorGroupServer{}.Fields()
+	_ = monitorgroupserverFields
+	// monitorgroupserverDescCreatedAt is the schema descriptor for created_at field.
+	monitorgroupserverDescCreatedAt := monitorgroupserverFields[2].Descriptor()
+	// monitorgroupserver.DefaultCreatedAt holds the default value on creation for the created_at field.
+	monitorgroupserver.DefaultCreatedAt = monitorgroupserverDescCreatedAt.Default.(func() time.Time)
 	registrationtokenFields := schema.RegistrationToken{}.Fields()
 	_ = registrationtokenFields
 	// registrationtokenDescTokenHash is the schema descriptor for token_hash field.

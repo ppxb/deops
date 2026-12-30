@@ -8,6 +8,43 @@ import (
 )
 
 var (
+	// MonitorGroupsColumns holds the columns for the "monitor_groups" table.
+	MonitorGroupsColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "name", Type: field.TypeString, Unique: true},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// MonitorGroupsTable holds the schema information for the "monitor_groups" table.
+	MonitorGroupsTable = &schema.Table{
+		Name:       "monitor_groups",
+		Columns:    MonitorGroupsColumns,
+		PrimaryKey: []*schema.Column{MonitorGroupsColumns[0]},
+	}
+	// MonitorGroupServersColumns holds the columns for the "monitor_group_servers" table.
+	MonitorGroupServersColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "group_id", Type: field.TypeInt},
+		{Name: "server_id", Type: field.TypeInt},
+		{Name: "created_at", Type: field.TypeTime},
+	}
+	// MonitorGroupServersTable holds the schema information for the "monitor_group_servers" table.
+	MonitorGroupServersTable = &schema.Table{
+		Name:       "monitor_group_servers",
+		Columns:    MonitorGroupServersColumns,
+		PrimaryKey: []*schema.Column{MonitorGroupServersColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "monitorgroupserver_group_id_server_id",
+				Unique:  true,
+				Columns: []*schema.Column{MonitorGroupServersColumns[1], MonitorGroupServersColumns[2]},
+			},
+			{
+				Name:    "monitorgroupserver_server_id",
+				Unique:  false,
+				Columns: []*schema.Column{MonitorGroupServersColumns[2]},
+			},
+		},
+	}
 	// RegistrationTokensColumns holds the columns for the "registration_tokens" table.
 	RegistrationTokensColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
@@ -66,6 +103,8 @@ var (
 	}
 	// Tables holds all the tables in the schema.
 	Tables = []*schema.Table{
+		MonitorGroupsTable,
+		MonitorGroupServersTable,
 		RegistrationTokensTable,
 		ServersTable,
 		UsersTable,

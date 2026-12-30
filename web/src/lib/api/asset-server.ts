@@ -38,7 +38,6 @@ export type ServerReq = {
   name: string
   room: ServerRoom
   cloud: ServerCloud | ''
-  internalIp: string
 }
 
 /** `POST /asset/server` returns the created server plus its one-time registration command. */
@@ -50,9 +49,9 @@ export interface CreateServerResp {
 }
 
 export const SERVER_STATUS_LABELS: Record<ServerStatus, string> = {
-  waiting: '等待采集',
-  online: '采集正常',
-  failed: '采集失败'
+  waiting: '等待',
+  online: '正常',
+  failed: '失败'
 }
 
 export const SERVER_ROOM_LABELS: Record<ServerRoom, string> = {

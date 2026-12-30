@@ -8,6 +8,30 @@ import (
 	"fmt"
 )
 
+// The MonitorGroupFunc type is an adapter to allow the use of ordinary
+// function as MonitorGroup mutator.
+type MonitorGroupFunc func(context.Context, *ent.MonitorGroupMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorGroupFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorGroupMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorGroupMutation", m)
+}
+
+// The MonitorGroupServerFunc type is an adapter to allow the use of ordinary
+// function as MonitorGroupServer mutator.
+type MonitorGroupServerFunc func(context.Context, *ent.MonitorGroupServerMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f MonitorGroupServerFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.MonitorGroupServerMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.MonitorGroupServerMutation", m)
+}
+
 // The RegistrationTokenFunc type is an adapter to allow the use of ordinary
 // function as RegistrationToken mutator.
 type RegistrationTokenFunc func(context.Context, *ent.RegistrationTokenMutation) (ent.Value, error)

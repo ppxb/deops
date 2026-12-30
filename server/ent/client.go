@@ -11,6 +11,8 @@ import (
 
 	"deops/server/ent/migrate"
 
+	"deops/server/ent/monitorgroup"
+	"deops/server/ent/monitorgroupserver"
 	"deops/server/ent/registrationtoken"
 	"deops/server/ent/server"
 	"deops/server/ent/user"
@@ -26,6 +28,10 @@ type Client struct {
 	config
 	// Schema is the client for creating, migrating and dropping schema.
 	Schema *migrate.Schema
+	// MonitorGroup is the client for interacting with the MonitorGroup builders.
+	MonitorGroup *MonitorGroupClient
+	// MonitorGroupServer is the client for interacting with the MonitorGroupServer builders.
+	MonitorGroupServer *MonitorGroupServerClient
 	// RegistrationToken is the client for interacting with the RegistrationToken builders.
 	RegistrationToken *RegistrationTokenClient
 	// Server is the client for interacting with the Server builders.
@@ -43,6 +49,8 @@ func NewClient(opts ...Option) *Client {
 
 func (c *Client) init() {
 	c.Schema = migrate.NewSchema(c.driver)
+	c.MonitorGroup = NewMonitorGroupClient(c.config)
+	c.MonitorGroupServer = NewMonitorGroupServerClient(c.config)
 	c.RegistrationToken = NewRegistrationTokenClient(c.config)
 	c.Server = NewServerClient(c.config)
 	c.User = NewUserClient(c.config)
@@ -136,11 +144,13 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 	cfg := c.config
 	cfg.driver = tx
 	return &Tx{
-		ctx:               ctx,
-		config:            cfg,
-		RegistrationToken: NewRegistrationTokenClient(cfg),
-		Server:            NewServerClient(cfg),
-		User:              NewUserClient(cfg),
+		ctx:                ctx,
+		config:             cfg,
+		MonitorGroup:       NewMonitorGroupClient(cfg),
+		MonitorGroupServer: NewMonitorGroupServerClient(cfg),
+		RegistrationToken:  NewRegistrationTokenClient(cfg),
+		Server:             NewServerClient(cfg),
+		User:               NewUserClient(cfg),
 	}, nil
 }
 
@@ -158,18 +168,20 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 	cfg := c.config
 	cfg.driver = &txDriver{tx: tx, drv: c.driver}
 	return &Tx{
-		ctx:               ctx,
-		config:            cfg,
-		RegistrationToken: NewRegistrationTokenClient(cfg),
-		Server:            NewServerClient(cfg),
-		User:              NewUserClient(cfg),
+		ctx:                ctx,
+		config:             cfg,
+		MonitorGroup:       NewMonitorGroupClient(cfg),
+		MonitorGroupServer: NewMonitorGroupServerClient(cfg),
+		RegistrationToken:  NewRegistrationTokenClient(cfg),
+		Server:             NewServerClient(cfg),
+		User:               NewUserClient(cfg),
 	}, nil
 }
 
 // Debug returns a new debug-client. It's used to get verbose logging on specific operations.
 //
 //	client.Debug().
-//		RegistrationToken.
+//		MonitorGroup.
 //		Query().
 //		Count(ctx)
 func (c *Client) Debug() *Client {
@@ -191,6 +203,8 @@ func (c *Client) Close() error {
 // Use adds the mutation hooks to all the entity clients.
 // In order to add hooks to a specific client, call: `client.Node.Use(...)`.
 func (c *Client) Use(hooks ...Hook) {
+	c.MonitorGroup.Use(hooks...)
+	c.MonitorGroupServer.Use(hooks...)
 	c.RegistrationToken.Use(hooks...)
 	c.Server.Use(hooks...)
 	c.User.Use(hooks...)
@@ -199,6 +213,8 @@ func (c *Client) Use(hooks ...Hook) {
 // Intercept adds the query interceptors to all the entity clients.
 // In order to add interceptors to a specific client, call: `client.Node.Intercept(...)`.
 func (c *Client) Intercept(interceptors ...Interceptor) {
+	c.MonitorGroup.Intercept(interceptors...)
+	c.MonitorGroupServer.Intercept(interceptors...)
 	c.RegistrationToken.Intercept(interceptors...)
 	c.Server.Intercept(interceptors...)
 	c.User.Intercept(interceptors...)
@@ -207,6 +223,10 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 // Mutate implements the ent.Mutator interface.
 func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 	switch m := m.(type) {
+	case *MonitorGroupMutation:
+		return c.MonitorGroup.mutate(ctx, m)
+	case *MonitorGroupServerMutation:
+		return c.MonitorGroupServer.mutate(ctx, m)
 	case *RegistrationTokenMutation:
 		return c.RegistrationToken.mutate(ctx, m)
 	case *ServerMutation:
@@ -215,6 +235,272 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.User.mutate(ctx, m)
 	default:
 		return nil, fmt.Errorf("ent: unknown mutation type %T", m)
+	}
+}
+
+// MonitorGroupClient is a client for the MonitorGroup schema.
+type MonitorGroupClient struct {
+	config
+}
+
+// NewMonitorGroupClient returns a client for the MonitorGroup from the given config.
+func NewMonitorGroupClient(c config) *MonitorGroupClient {
+	return &MonitorGroupClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `monitorgroup.Hooks(f(g(h())))`.
+func (c *MonitorGroupClient) Use(hooks ...Hook) {
+	c.hooks.MonitorGroup = append(c.hooks.MonitorGroup, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `monitorgroup.Intercept(f(g(h())))`.
+func (c *MonitorGroupClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MonitorGroup = append(c.inters.MonitorGroup, interceptors...)
+}
+
+// Create returns a builder for creating a MonitorGroup entity.
+func (c *MonitorGroupClient) Create() *MonitorGroupCreate {
+	mutation := newMonitorGroupMutation(c.config, OpCreate)
+	return &MonitorGroupCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MonitorGroup entities.
+func (c *MonitorGroupClient) CreateBulk(builders ...*MonitorGroupCreate) *MonitorGroupCreateBulk {
+	return &MonitorGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MonitorGroupClient) MapCreateBulk(slice any, setFunc func(*MonitorGroupCreate, int)) *MonitorGroupCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MonitorGroupCreateBulk{err: fmt.Errorf("calling to MonitorGroupClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MonitorGroupCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MonitorGroupCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MonitorGroup.
+func (c *MonitorGroupClient) Update() *MonitorGroupUpdate {
+	mutation := newMonitorGroupMutation(c.config, OpUpdate)
+	return &MonitorGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MonitorGroupClient) UpdateOne(_m *MonitorGroup) *MonitorGroupUpdateOne {
+	mutation := newMonitorGroupMutation(c.config, OpUpdateOne, withMonitorGroup(_m))
+	return &MonitorGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MonitorGroupClient) UpdateOneID(id int) *MonitorGroupUpdateOne {
+	mutation := newMonitorGroupMutation(c.config, OpUpdateOne, withMonitorGroupID(id))
+	return &MonitorGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MonitorGroup.
+func (c *MonitorGroupClient) Delete() *MonitorGroupDelete {
+	mutation := newMonitorGroupMutation(c.config, OpDelete)
+	return &MonitorGroupDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MonitorGroupClient) DeleteOne(_m *MonitorGroup) *MonitorGroupDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MonitorGroupClient) DeleteOneID(id int) *MonitorGroupDeleteOne {
+	builder := c.Delete().Where(monitorgroup.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MonitorGroupDeleteOne{builder}
+}
+
+// Query returns a query builder for MonitorGroup.
+func (c *MonitorGroupClient) Query() *MonitorGroupQuery {
+	return &MonitorGroupQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMonitorGroup},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MonitorGroup entity by its id.
+func (c *MonitorGroupClient) Get(ctx context.Context, id int) (*MonitorGroup, error) {
+	return c.Query().Where(monitorgroup.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MonitorGroupClient) GetX(ctx context.Context, id int) *MonitorGroup {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *MonitorGroupClient) Hooks() []Hook {
+	return c.hooks.MonitorGroup
+}
+
+// Interceptors returns the client interceptors.
+func (c *MonitorGroupClient) Interceptors() []Interceptor {
+	return c.inters.MonitorGroup
+}
+
+func (c *MonitorGroupClient) mutate(ctx context.Context, m *MonitorGroupMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MonitorGroupCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MonitorGroupUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MonitorGroupUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MonitorGroupDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MonitorGroup mutation op: %q", m.Op())
+	}
+}
+
+// MonitorGroupServerClient is a client for the MonitorGroupServer schema.
+type MonitorGroupServerClient struct {
+	config
+}
+
+// NewMonitorGroupServerClient returns a client for the MonitorGroupServer from the given config.
+func NewMonitorGroupServerClient(c config) *MonitorGroupServerClient {
+	return &MonitorGroupServerClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `monitorgroupserver.Hooks(f(g(h())))`.
+func (c *MonitorGroupServerClient) Use(hooks ...Hook) {
+	c.hooks.MonitorGroupServer = append(c.hooks.MonitorGroupServer, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `monitorgroupserver.Intercept(f(g(h())))`.
+func (c *MonitorGroupServerClient) Intercept(interceptors ...Interceptor) {
+	c.inters.MonitorGroupServer = append(c.inters.MonitorGroupServer, interceptors...)
+}
+
+// Create returns a builder for creating a MonitorGroupServer entity.
+func (c *MonitorGroupServerClient) Create() *MonitorGroupServerCreate {
+	mutation := newMonitorGroupServerMutation(c.config, OpCreate)
+	return &MonitorGroupServerCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of MonitorGroupServer entities.
+func (c *MonitorGroupServerClient) CreateBulk(builders ...*MonitorGroupServerCreate) *MonitorGroupServerCreateBulk {
+	return &MonitorGroupServerCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *MonitorGroupServerClient) MapCreateBulk(slice any, setFunc func(*MonitorGroupServerCreate, int)) *MonitorGroupServerCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &MonitorGroupServerCreateBulk{err: fmt.Errorf("calling to MonitorGroupServerClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*MonitorGroupServerCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &MonitorGroupServerCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for MonitorGroupServer.
+func (c *MonitorGroupServerClient) Update() *MonitorGroupServerUpdate {
+	mutation := newMonitorGroupServerMutation(c.config, OpUpdate)
+	return &MonitorGroupServerUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *MonitorGroupServerClient) UpdateOne(_m *MonitorGroupServer) *MonitorGroupServerUpdateOne {
+	mutation := newMonitorGroupServerMutation(c.config, OpUpdateOne, withMonitorGroupServer(_m))
+	return &MonitorGroupServerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *MonitorGroupServerClient) UpdateOneID(id int) *MonitorGroupServerUpdateOne {
+	mutation := newMonitorGroupServerMutation(c.config, OpUpdateOne, withMonitorGroupServerID(id))
+	return &MonitorGroupServerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for MonitorGroupServer.
+func (c *MonitorGroupServerClient) Delete() *MonitorGroupServerDelete {
+	mutation := newMonitorGroupServerMutation(c.config, OpDelete)
+	return &MonitorGroupServerDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *MonitorGroupServerClient) DeleteOne(_m *MonitorGroupServer) *MonitorGroupServerDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *MonitorGroupServerClient) DeleteOneID(id int) *MonitorGroupServerDeleteOne {
+	builder := c.Delete().Where(monitorgroupserver.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &MonitorGroupServerDeleteOne{builder}
+}
+
+// Query returns a query builder for MonitorGroupServer.
+func (c *MonitorGroupServerClient) Query() *MonitorGroupServerQuery {
+	return &MonitorGroupServerQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeMonitorGroupServer},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a MonitorGroupServer entity by its id.
+func (c *MonitorGroupServerClient) Get(ctx context.Context, id int) (*MonitorGroupServer, error) {
+	return c.Query().Where(monitorgroupserver.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *MonitorGroupServerClient) GetX(ctx context.Context, id int) *MonitorGroupServer {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *MonitorGroupServerClient) Hooks() []Hook {
+	return c.hooks.MonitorGroupServer
+}
+
+// Interceptors returns the client interceptors.
+func (c *MonitorGroupServerClient) Interceptors() []Interceptor {
+	return c.inters.MonitorGroupServer
+}
+
+func (c *MonitorGroupServerClient) mutate(ctx context.Context, m *MonitorGroupServerMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&MonitorGroupServerCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&MonitorGroupServerUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&MonitorGroupServerUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&MonitorGroupServerDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown MonitorGroupServer mutation op: %q", m.Op())
 	}
 }
 
@@ -652,9 +938,10 @@ func (c *UserClient) mutate(ctx context.Context, m *UserMutation) (Value, error)
 // hooks and interceptors per client, for fast access.
 type (
 	hooks struct {
-		RegistrationToken, Server, User []ent.Hook
+		MonitorGroup, MonitorGroupServer, RegistrationToken, Server, User []ent.Hook
 	}
 	inters struct {
-		RegistrationToken, Server, User []ent.Interceptor
+		MonitorGroup, MonitorGroupServer, RegistrationToken, Server,
+		User []ent.Interceptor
 	}
 )

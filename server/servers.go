@@ -5,6 +5,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"fmt"
+	"net"
 	"net/http"
 	"strconv"
 	"strings"
@@ -35,6 +36,7 @@ type serverRow struct {
 	Name         string     `json:"name"`
 	Room         string     `json:"room"`
 	Cloud        string     `json:"cloud"`
+	InternalIP   string     `json:"internalIp"`
 	Status       string     `json:"status"`
 	Revision     int        `json:"revision"`
 	RegisteredAt *time.Time `json:"registeredAt"`
@@ -101,6 +103,7 @@ func serverRowFromEntity(item *ent.Server, now time.Time) serverRow {
 		Name:         item.Name,
 		Room:         item.Room,
 		Cloud:        item.Cloud,
+		InternalIP:   item.InternalIP,
 		Revision:     item.Revision,
 		RegisteredAt: item.RegisteredAt,
 		LastSeenAt:   item.LastSeenAt,
@@ -137,6 +140,18 @@ func normalizeServerInput(name, room, cloud string) (string, string, string, str
 	return name, room, cloud, ""
 }
 
+// normalizeInternalIP trims and validates an optional internal IP; an empty value is allowed.
+func normalizeInternalIP(value string) (string, string) {
+	value = strings.TrimSpace(value)
+	if value == "" {
+		return "", ""
+	}
+	if net.ParseIP(value) == nil {
+		return "", "内网 IP 格式不正确"
+	}
+	return value, ""
+}
+
 func queryPositiveInt(c *gin.Context, key string, fallback int) int {
 	value, err := strconv.Atoi(c.Query(key))
 	if err != nil || value < 1 {
@@ -160,6 +175,7 @@ func (a *app) handleListServers(c *gin.Context) {
 		query = query.Where(entserver.Or(
 			entserver.NameContainsFold(keyword),
 			entserver.CodeContainsFold(keyword),
+			entserver.InternalIPContainsFold(keyword),
 		))
 	}
 	total, err := query.Clone().Count(ctx)
@@ -185,9 +201,10 @@ func (a *app) handleListServers(c *gin.Context) {
 // registration token whose command lets the target host enroll itself.
 func (a *app) handleCreateServer(c *gin.Context) {
 	var request struct {
-		Name  string `json:"name"`
-		Room  string `json:"room"`
-		Cloud string `json:"cloud"`
+		Name       string `json:"name"`
+		Room       string `json:"room"`
+		Cloud      string `json:"cloud"`
+		InternalIP string `json:"internalIp"`
 	}
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)
 	if err := c.ShouldBindJSON(&request); err != nil {
@@ -195,6 +212,11 @@ func (a *app) handleCreateServer(c *gin.Context) {
 		return
 	}
 	name, room, cloud, message := normalizeServerInput(request.Name, request.Room, request.Cloud)
+	if message != "" {
+		respondError(c, http.StatusBadRequest, codeBadRequest, message)
+		return
+	}
+	internalIP, message := normalizeInternalIP(request.InternalIP)
 	if message != "" {
 		respondError(c, http.StatusBadRequest, codeBadRequest, message)
 		return
@@ -222,6 +244,7 @@ func (a *app) handleCreateServer(c *gin.Context) {
 		SetName(name).
 		SetRoom(room).
 		SetCloud(cloud).
+		SetInternalIP(internalIP).
 		Save(ctx)
 	if err != nil {
 		respondError(c, http.StatusInternalServerError, codeServerError, "failed to create server")
@@ -239,8 +262,8 @@ func (a *app) handleCreateServer(c *gin.Context) {
 		respondError(c, http.StatusInternalServerError, codeServerError, "failed to save server")
 		return
 	}
-	registerURL := strings.TrimRight(a.publicURL, "/") + "/api/agent/register"
-	command := fmt.Sprintf("curl -sk -X POST %s -H 'Content-Type: application/json' -d '{\"token\":\"%s\"}'", registerURL, token)
+	registerURL := strings.TrimRight(a.publicURL, "/")
+	command := fmt.Sprintf("deops-agent -center %s -token %s", registerURL, token)
 	respondOK(c, createServerResponse{
 		Server:          serverRowFromEntity(created, time.Now()),
 		Token:           token,
@@ -257,9 +280,10 @@ func (a *app) handleUpdateServer(c *gin.Context) {
 		return
 	}
 	var request struct {
-		Name  string `json:"name"`
-		Room  string `json:"room"`
-		Cloud string `json:"cloud"`
+		Name       string `json:"name"`
+		Room       string `json:"room"`
+		Cloud      string `json:"cloud"`
+		InternalIP string `json:"internalIp"`
 	}
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)
 	if err := c.ShouldBindJSON(&request); err != nil {
@@ -271,10 +295,16 @@ func (a *app) handleUpdateServer(c *gin.Context) {
 		respondError(c, http.StatusBadRequest, codeBadRequest, message)
 		return
 	}
+	internalIP, message := normalizeInternalIP(request.InternalIP)
+	if message != "" {
+		respondError(c, http.StatusBadRequest, codeBadRequest, message)
+		return
+	}
 	updated, err := a.client.Server.UpdateOneID(id).
 		SetName(name).
 		SetRoom(room).
 		SetCloud(cloud).
+		SetInternalIP(internalIP).
 		Save(c.Request.Context())
 	if err != nil {
 		if ent.IsNotFound(err) {

@@ -18,6 +18,8 @@ export interface ServerResp {
   name: string
   room: ServerRoom | ''
   cloud: ServerCloud | ''
+  /** Internal IP, auto-reported by the agent on registration and editable afterwards. */
+  internalIp: string
   status: ServerStatus
   revision: number
   registeredAt: string | null
@@ -28,7 +30,7 @@ export interface ServerResp {
 export type ServerQuery = {
   page: number
   size: number
-  /** Matches the server name or readable ID. */
+  /** Matches the server name, readable ID or internal IP. */
   name?: string
 }
 
@@ -36,6 +38,7 @@ export type ServerReq = {
   name: string
   room: ServerRoom
   cloud: ServerCloud | ''
+  internalIp: string
 }
 
 /** `POST /asset/server` returns the created server plus its one-time registration command. */

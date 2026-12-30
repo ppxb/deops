@@ -18,6 +18,7 @@ func (Server) Fields() []ent.Field {
 		field.String("name").NotEmpty(),
 		field.String("room").Default(""),
 		field.String("cloud").Default(""),
+		field.String("internal_ip").Default(""),
 		field.Int("revision").Default(1),
 		field.String("ingest_token_hash").Optional().Nillable().Unique(),
 		field.Time("registered_at").Optional().Nillable(),

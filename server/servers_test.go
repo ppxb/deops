@@ -65,3 +65,15 @@ func TestNewServerCode(t *testing.T) {
 		}
 	}
 }
+
+func TestNormalizeInternalIP(t *testing.T) {
+	if ip, message := normalizeInternalIP(" 172.54.165.130 "); message != "" || ip != "172.54.165.130" {
+		t.Fatalf("normalizeInternalIP = %q, %q", ip, message)
+	}
+	if ip, message := normalizeInternalIP(""); message != "" || ip != "" {
+		t.Fatalf("empty internal IP = %q, %q", ip, message)
+	}
+	if _, message := normalizeInternalIP("not-an-ip"); message == "" {
+		t.Fatal("expected invalid internal IP to be rejected")
+	}
+}

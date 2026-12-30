@@ -34,6 +34,19 @@ export function ServerDetailDrawer({ server, open, onClose }: ServerDetailDrawer
               <span className="font-medium text-foreground">{server.name}</span>
             </DetailField>
 
+            <DetailField label="内网 IP">
+              {server.internalIp ? (
+                <CopyableText
+                  value={server.internalIp}
+                  label="复制内网 IP"
+                  successMessage="内网 IP 已复制到剪贴板"
+                  className="font-mono"
+                />
+              ) : (
+                <span>—</span>
+              )}
+            </DetailField>
+
             <DetailField label="机房">{formatServerRoom(server.room)}</DetailField>
             <DetailField label="云平台">{formatServerCloud(server.cloud)}</DetailField>
 

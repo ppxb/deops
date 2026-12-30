@@ -69,6 +69,20 @@ func (_c *ServerCreate) SetNillableCloud(v *string) *ServerCreate {
 	return _c
 }
 
+// SetInternalIP sets the "internal_ip" field.
+func (_c *ServerCreate) SetInternalIP(v string) *ServerCreate {
+	_c.mutation.SetInternalIP(v)
+	return _c
+}
+
+// SetNillableInternalIP sets the "internal_ip" field if the given value is not nil.
+func (_c *ServerCreate) SetNillableInternalIP(v *string) *ServerCreate {
+	if v != nil {
+		_c.SetInternalIP(*v)
+	}
+	return _c
+}
+
 // SetRevision sets the "revision" field.
 func (_c *ServerCreate) SetRevision(v int) *ServerCreate {
 	_c.mutation.SetRevision(v)
@@ -197,6 +211,10 @@ func (_c *ServerCreate) defaults() {
 		v := server.DefaultCloud
 		_c.mutation.SetCloud(v)
 	}
+	if _, ok := _c.mutation.InternalIP(); !ok {
+		v := server.DefaultInternalIP
+		_c.mutation.SetInternalIP(v)
+	}
 	if _, ok := _c.mutation.Revision(); !ok {
 		v := server.DefaultRevision
 		_c.mutation.SetRevision(v)
@@ -222,6 +240,9 @@ func (_c *ServerCreate) check() error {
 	}
 	if _, ok := _c.mutation.Cloud(); !ok {
 		return &ValidationError{Name: "cloud", err: errors.New(`ent: missing required field "Server.cloud"`)}
+	}
+	if _, ok := _c.mutation.InternalIP(); !ok {
+		return &ValidationError{Name: "internal_ip", err: errors.New(`ent: missing required field "Server.internal_ip"`)}
 	}
 	if _, ok := _c.mutation.Revision(); !ok {
 		return &ValidationError{Name: "revision", err: errors.New(`ent: missing required field "Server.revision"`)}
@@ -270,6 +291,10 @@ func (_c *ServerCreate) createSpec() (*Server, *sqlgraph.CreateSpec) {
 	if value, ok := _c.mutation.Cloud(); ok {
 		_spec.SetField(server.FieldCloud, field.TypeString, value)
 		_node.Cloud = value
+	}
+	if value, ok := _c.mutation.InternalIP(); ok {
+		_spec.SetField(server.FieldInternalIP, field.TypeString, value)
+		_node.InternalIP = value
 	}
 	if value, ok := _c.mutation.Revision(); ok {
 		_spec.SetField(server.FieldRevision, field.TypeInt, value)

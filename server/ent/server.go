@@ -25,6 +25,8 @@ type Server struct {
 	Room string `json:"room,omitempty"`
 	// Cloud holds the value of the "cloud" field.
 	Cloud string `json:"cloud,omitempty"`
+	// InternalIP holds the value of the "internal_ip" field.
+	InternalIP string `json:"internal_ip,omitempty"`
 	// Revision holds the value of the "revision" field.
 	Revision int `json:"revision,omitempty"`
 	// IngestTokenHash holds the value of the "ingest_token_hash" field.
@@ -66,7 +68,7 @@ func (*Server) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case server.FieldID, server.FieldRevision:
 			values[i] = new(sql.NullInt64)
-		case server.FieldCode, server.FieldName, server.FieldRoom, server.FieldCloud, server.FieldIngestTokenHash:
+		case server.FieldCode, server.FieldName, server.FieldRoom, server.FieldCloud, server.FieldInternalIP, server.FieldIngestTokenHash:
 			values[i] = new(sql.NullString)
 		case server.FieldRegisteredAt, server.FieldLastSeenAt, server.FieldCreatedAt:
 			values[i] = new(sql.NullTime)
@@ -115,6 +117,12 @@ func (_m *Server) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field cloud", values[i])
 			} else if value.Valid {
 				_m.Cloud = value.String
+			}
+		case server.FieldInternalIP:
+			if value, ok := values[i].(*sql.NullString); !ok {
+				return fmt.Errorf("unexpected type %T for field internal_ip", values[i])
+			} else if value.Valid {
+				_m.InternalIP = value.String
 			}
 		case server.FieldRevision:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -203,6 +211,9 @@ func (_m *Server) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("cloud=")
 	builder.WriteString(_m.Cloud)
+	builder.WriteString(", ")
+	builder.WriteString("internal_ip=")
+	builder.WriteString(_m.InternalIP)
 	builder.WriteString(", ")
 	builder.WriteString("revision=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Revision))

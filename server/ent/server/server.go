@@ -22,6 +22,8 @@ const (
 	FieldRoom = "room"
 	// FieldCloud holds the string denoting the cloud field in the database.
 	FieldCloud = "cloud"
+	// FieldInternalIP holds the string denoting the internal_ip field in the database.
+	FieldInternalIP = "internal_ip"
 	// FieldRevision holds the string denoting the revision field in the database.
 	FieldRevision = "revision"
 	// FieldIngestTokenHash holds the string denoting the ingest_token_hash field in the database.
@@ -52,6 +54,7 @@ var Columns = []string{
 	FieldName,
 	FieldRoom,
 	FieldCloud,
+	FieldInternalIP,
 	FieldRevision,
 	FieldIngestTokenHash,
 	FieldRegisteredAt,
@@ -76,6 +79,8 @@ var (
 	DefaultRoom string
 	// DefaultCloud holds the default value on creation for the "cloud" field.
 	DefaultCloud string
+	// DefaultInternalIP holds the default value on creation for the "internal_ip" field.
+	DefaultInternalIP string
 	// DefaultRevision holds the default value on creation for the "revision" field.
 	DefaultRevision int
 	// DefaultCreatedAt holds the default value on creation for the "created_at" field.
@@ -108,6 +113,11 @@ func ByRoom(opts ...sql.OrderTermOption) OrderOption {
 // ByCloud orders the results by the cloud field.
 func ByCloud(opts ...sql.OrderTermOption) OrderOption {
 	return sql.OrderByField(FieldCloud, opts...).ToFunc()
+}
+
+// ByInternalIP orders the results by the internal_ip field.
+func ByInternalIP(opts ...sql.OrderTermOption) OrderOption {
+	return sql.OrderByField(FieldInternalIP, opts...).ToFunc()
 }
 
 // ByRevision orders the results by the revision field.

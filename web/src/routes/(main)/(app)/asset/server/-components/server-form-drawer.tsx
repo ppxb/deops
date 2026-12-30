@@ -12,7 +12,7 @@ import { RequiredMark } from '@/components/required-mark'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { DrawerFooter } from '@/components/ui/drawer'
-import { Field, FieldError, FieldLabel } from '@/components/ui/field'
+import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Spinner } from '@/components/ui/spinner'
@@ -36,6 +36,7 @@ const isServerRoom = (value: string): boolean => value === 'gov_cloud' || value 
 
 const formSchema = z.object({
   name: z.string().trim().min(1, '请输入服务器名称').max(100, '服务器名称不能超过 100 个字符'),
+  internalIp: z.string().trim().max(45, '内网 IP 不能超过 45 个字符'),
   room: z.string().refine(isServerRoom, '请选择机房'),
   cloud: z.string()
 })
@@ -44,6 +45,7 @@ type FormValues = z.infer<typeof formSchema>
 
 const EMPTY_FORM: FormValues = {
   name: '',
+  internalIp: '',
   room: '',
   cloud: ''
 }
@@ -70,6 +72,7 @@ export function ServerFormDrawer({ server, open, onClose }: ServerFormDrawerProp
     onSubmit: async ({ value }) => {
       const body: ServerReq = {
         name: value.name.trim(),
+        internalIp: value.internalIp.trim(),
         room: value.room as ServerRoom,
         cloud: value.room === 'gov_cloud' ? (value.cloud as ServerCloud) : ''
       }
@@ -101,9 +104,17 @@ export function ServerFormDrawer({ server, open, onClose }: ServerFormDrawerProp
 
     setCreated(null)
     setCloudError(null)
-    form.reset(server ? { name: server.name, room: server.room, cloud: server.cloud } : EMPTY_FORM, {
-      keepDefaultValues: true
-    })
+    form.reset(
+      server
+        ? {
+            name: server.name,
+            internalIp: server.internalIp,
+            room: server.room,
+            cloud: server.cloud
+          }
+        : EMPTY_FORM,
+      { keepDefaultValues: true }
+    )
   }, [open, server, form])
 
   const close = () => {
@@ -167,7 +178,7 @@ export function ServerFormDrawer({ server, open, onClose }: ServerFormDrawerProp
             <Alert className="border-amber-500/30 bg-amber-500/10 text-xs text-amber-800 dark:text-amber-200">
               <AlertTitle>注册令牌仅可使用一次</AlertTitle>
               <AlertDescription className="text-amber-700/90 dark:text-amber-300/90">
-                有效至 {formatServerTime(created.expiresAt)}。探针二进制发布后将替换为完整安装命令。
+                有效至 {formatServerTime(created.expiresAt)}。目标机需已安装 deops-agent，令牌只能使用一次。
               </AlertDescription>
             </Alert>
           </div>
@@ -209,6 +220,29 @@ export function ServerFormDrawer({ server, open, onClose }: ServerFormDrawerProp
                         placeholder="请输入服务器名称"
                         aria-invalid={invalid}
                       />
+                      <FieldError errors={field.state.meta.errors} />
+                    </Field>
+                  )
+                }}
+              </form.Field>
+
+              <form.Field name="internalIp" validators={{ onDynamic: formSchema.shape.internalIp }}>
+                {field => {
+                  const invalid = field.state.meta.errors.length > 0
+
+                  return (
+                    <Field className="gap-1.5" data-invalid={invalid}>
+                      <FieldLabel>内网 IP</FieldLabel>
+                      <Input
+                        name="internalIp"
+                        value={field.state.value}
+                        onChange={event => field.handleChange(event.target.value)}
+                        onBlur={field.handleBlur}
+                        maxLength={45}
+                        placeholder="例如：172.54.165.130"
+                        aria-invalid={invalid}
+                      />
+                      <FieldDescription>可选，agent 注册时会自动上报本机内网 IP</FieldDescription>
                       <FieldError errors={field.state.meta.errors} />
                     </Field>
                   )

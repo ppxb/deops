@@ -662,6 +662,7 @@ type ServerMutation struct {
 	name                       *string
 	room                       *string
 	cloud                      *string
+	internal_ip                *string
 	revision                   *int
 	addrevision                *int
 	ingest_token_hash          *string
@@ -930,6 +931,42 @@ func (m *ServerMutation) OldCloud(ctx context.Context) (v string, err error) {
 // ResetCloud resets all changes to the "cloud" field.
 func (m *ServerMutation) ResetCloud() {
 	m.cloud = nil
+}
+
+// SetInternalIP sets the "internal_ip" field.
+func (m *ServerMutation) SetInternalIP(s string) {
+	m.internal_ip = &s
+}
+
+// InternalIP returns the value of the "internal_ip" field in the mutation.
+func (m *ServerMutation) InternalIP() (r string, exists bool) {
+	v := m.internal_ip
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldInternalIP returns the old "internal_ip" field's value of the Server entity.
+// If the Server object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *ServerMutation) OldInternalIP(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldInternalIP is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldInternalIP requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldInternalIP: %w", err)
+	}
+	return oldValue.InternalIP, nil
+}
+
+// ResetInternalIP resets all changes to the "internal_ip" field.
+func (m *ServerMutation) ResetInternalIP() {
+	m.internal_ip = nil
 }
 
 // SetRevision sets the "revision" field.
@@ -1259,7 +1296,7 @@ func (m *ServerMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *ServerMutation) Fields() []string {
-	fields := make([]string, 0, 9)
+	fields := make([]string, 0, 10)
 	if m.code != nil {
 		fields = append(fields, server.FieldCode)
 	}
@@ -1271,6 +1308,9 @@ func (m *ServerMutation) Fields() []string {
 	}
 	if m.cloud != nil {
 		fields = append(fields, server.FieldCloud)
+	}
+	if m.internal_ip != nil {
+		fields = append(fields, server.FieldInternalIP)
 	}
 	if m.revision != nil {
 		fields = append(fields, server.FieldRevision)
@@ -1303,6 +1343,8 @@ func (m *ServerMutation) Field(name string) (ent.Value, bool) {
 		return m.Room()
 	case server.FieldCloud:
 		return m.Cloud()
+	case server.FieldInternalIP:
+		return m.InternalIP()
 	case server.FieldRevision:
 		return m.Revision()
 	case server.FieldIngestTokenHash:
@@ -1330,6 +1372,8 @@ func (m *ServerMutation) OldField(ctx context.Context, name string) (ent.Value, 
 		return m.OldRoom(ctx)
 	case server.FieldCloud:
 		return m.OldCloud(ctx)
+	case server.FieldInternalIP:
+		return m.OldInternalIP(ctx)
 	case server.FieldRevision:
 		return m.OldRevision(ctx)
 	case server.FieldIngestTokenHash:
@@ -1376,6 +1420,13 @@ func (m *ServerMutation) SetField(name string, value ent.Value) error {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCloud(v)
+		return nil
+	case server.FieldInternalIP:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetInternalIP(v)
 		return nil
 	case server.FieldRevision:
 		v, ok := value.(int)
@@ -1514,6 +1565,9 @@ func (m *ServerMutation) ResetField(name string) error {
 		return nil
 	case server.FieldCloud:
 		m.ResetCloud()
+		return nil
+	case server.FieldInternalIP:
+		m.ResetInternalIP()
 		return nil
 	case server.FieldRevision:
 		m.ResetRevision()

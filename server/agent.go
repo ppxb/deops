@@ -148,6 +148,7 @@ func injectLabels(body []byte, labels []label) ([]byte, error) {
 func (a *app) handleRegister(c *gin.Context) {
 	var request struct {
 		Token string `json:"token"`
+		IP    string `json:"ip"`
 	}
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1<<20)
 	if err := c.ShouldBindJSON(&request); err != nil {
@@ -157,6 +158,11 @@ func (a *app) handleRegister(c *gin.Context) {
 	request.Token = strings.TrimSpace(request.Token)
 	if request.Token == "" {
 		abortError(c, http.StatusBadRequest, "token is required")
+		return
+	}
+	ip, message := normalizeInternalIP(request.IP)
+	if message != "" {
+		abortError(c, http.StatusBadRequest, "invalid internal ip")
 		return
 	}
 	ctx := c.Request.Context()
@@ -208,11 +214,14 @@ func (a *app) handleRegister(c *gin.Context) {
 		abortError(c, http.StatusUnauthorized, "invalid or expired registration token")
 		return
 	}
-	if _, err := tx.Server.UpdateOneID(serverEntity.ID).
+	serverUpdate := tx.Server.UpdateOneID(serverEntity.ID).
 		SetIngestTokenHash(hashToken(ingestToken)).
 		SetRegisteredAt(time.Now()).
-		ClearLastSeenAt().
-		Save(ctx); err != nil {
+		ClearLastSeenAt()
+	if ip != "" {
+		serverUpdate = serverUpdate.SetInternalIP(ip)
+	}
+	if _, err := serverUpdate.Save(ctx); err != nil {
 		abortError(c, http.StatusInternalServerError, "failed to register server")
 		return
 	}

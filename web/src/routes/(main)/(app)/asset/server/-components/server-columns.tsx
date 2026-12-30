@@ -94,6 +94,11 @@ export function createServerColumns({ rowOffset, canUpdate, canDelete, onAction 
       cell: ({ row }) => <TextCell value={row.original.name} className="font-medium text-foreground" />
     },
     {
+      accessorKey: 'internalIp',
+      header: '内网 IP',
+      cell: ({ row }) => <TextCell value={row.original.internalIp} />
+    },
+    {
       accessorKey: 'room',
       header: '机房',
       cell: ({ row }) => <TextCell value={formatServerRoom(row.original.room)} />
@@ -111,23 +116,17 @@ export function createServerColumns({ rowOffset, canUpdate, canDelete, onAction 
     {
       accessorKey: 'lastSeenAt',
       header: '最近上报',
-      cell: ({ row }) => (
-        <span className="whitespace-nowrap text-muted-foreground">{formatServerTime(row.original.lastSeenAt)}</span>
-      )
+      cell: ({ row }) => <span className="whitespace-nowrap">{formatServerTime(row.original.lastSeenAt)}</span>
     },
     {
       accessorKey: 'registeredAt',
       header: '注册时间',
-      cell: ({ row }) => (
-        <span className="whitespace-nowrap text-muted-foreground">{formatServerTime(row.original.registeredAt)}</span>
-      )
+      cell: ({ row }) => <span className="whitespace-nowrap">{formatServerTime(row.original.registeredAt)}</span>
     },
     {
       accessorKey: 'createdAt',
       header: '创建时间',
-      cell: ({ row }) => (
-        <span className="whitespace-nowrap text-muted-foreground">{formatServerTime(row.original.createdAt)}</span>
-      )
+      cell: ({ row }) => <span className="whitespace-nowrap">{formatServerTime(row.original.createdAt)}</span>
     },
     {
       id: 'actions',

@@ -38,12 +38,16 @@ func init() {
 	serverDescCloud := serverFields[3].Descriptor()
 	// server.DefaultCloud holds the default value on creation for the cloud field.
 	server.DefaultCloud = serverDescCloud.Default.(string)
+	// serverDescInternalIP is the schema descriptor for internal_ip field.
+	serverDescInternalIP := serverFields[4].Descriptor()
+	// server.DefaultInternalIP holds the default value on creation for the internal_ip field.
+	server.DefaultInternalIP = serverDescInternalIP.Default.(string)
 	// serverDescRevision is the schema descriptor for revision field.
-	serverDescRevision := serverFields[4].Descriptor()
+	serverDescRevision := serverFields[5].Descriptor()
 	// server.DefaultRevision holds the default value on creation for the revision field.
 	server.DefaultRevision = serverDescRevision.Default.(int)
 	// serverDescCreatedAt is the schema descriptor for created_at field.
-	serverDescCreatedAt := serverFields[8].Descriptor()
+	serverDescCreatedAt := serverFields[9].Descriptor()
 	// server.DefaultCreatedAt holds the default value on creation for the created_at field.
 	server.DefaultCreatedAt = serverDescCreatedAt.Default.(func() time.Time)
 	userFields := schema.User{}.Fields()

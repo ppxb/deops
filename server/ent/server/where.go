@@ -75,6 +75,11 @@ func Cloud(v string) predicate.Server {
 	return predicate.Server(sql.FieldEQ(FieldCloud, v))
 }
 
+// InternalIP applies equality check predicate on the "internal_ip" field. It's identical to InternalIPEQ.
+func InternalIP(v string) predicate.Server {
+	return predicate.Server(sql.FieldEQ(FieldInternalIP, v))
+}
+
 // Revision applies equality check predicate on the "revision" field. It's identical to RevisionEQ.
 func Revision(v int) predicate.Server {
 	return predicate.Server(sql.FieldEQ(FieldRevision, v))
@@ -368,6 +373,71 @@ func CloudEqualFold(v string) predicate.Server {
 // CloudContainsFold applies the ContainsFold predicate on the "cloud" field.
 func CloudContainsFold(v string) predicate.Server {
 	return predicate.Server(sql.FieldContainsFold(FieldCloud, v))
+}
+
+// InternalIPEQ applies the EQ predicate on the "internal_ip" field.
+func InternalIPEQ(v string) predicate.Server {
+	return predicate.Server(sql.FieldEQ(FieldInternalIP, v))
+}
+
+// InternalIPNEQ applies the NEQ predicate on the "internal_ip" field.
+func InternalIPNEQ(v string) predicate.Server {
+	return predicate.Server(sql.FieldNEQ(FieldInternalIP, v))
+}
+
+// InternalIPIn applies the In predicate on the "internal_ip" field.
+func InternalIPIn(vs ...string) predicate.Server {
+	return predicate.Server(sql.FieldIn(FieldInternalIP, vs...))
+}
+
+// InternalIPNotIn applies the NotIn predicate on the "internal_ip" field.
+func InternalIPNotIn(vs ...string) predicate.Server {
+	return predicate.Server(sql.FieldNotIn(FieldInternalIP, vs...))
+}
+
+// InternalIPGT applies the GT predicate on the "internal_ip" field.
+func InternalIPGT(v string) predicate.Server {
+	return predicate.Server(sql.FieldGT(FieldInternalIP, v))
+}
+
+// InternalIPGTE applies the GTE predicate on the "internal_ip" field.
+func InternalIPGTE(v string) predicate.Server {
+	return predicate.Server(sql.FieldGTE(FieldInternalIP, v))
+}
+
+// InternalIPLT applies the LT predicate on the "internal_ip" field.
+func InternalIPLT(v string) predicate.Server {
+	return predicate.Server(sql.FieldLT(FieldInternalIP, v))
+}
+
+// InternalIPLTE applies the LTE predicate on the "internal_ip" field.
+func InternalIPLTE(v string) predicate.Server {
+	return predicate.Server(sql.FieldLTE(FieldInternalIP, v))
+}
+
+// InternalIPContains applies the Contains predicate on the "internal_ip" field.
+func InternalIPContains(v string) predicate.Server {
+	return predicate.Server(sql.FieldContains(FieldInternalIP, v))
+}
+
+// InternalIPHasPrefix applies the HasPrefix predicate on the "internal_ip" field.
+func InternalIPHasPrefix(v string) predicate.Server {
+	return predicate.Server(sql.FieldHasPrefix(FieldInternalIP, v))
+}
+
+// InternalIPHasSuffix applies the HasSuffix predicate on the "internal_ip" field.
+func InternalIPHasSuffix(v string) predicate.Server {
+	return predicate.Server(sql.FieldHasSuffix(FieldInternalIP, v))
+}
+
+// InternalIPEqualFold applies the EqualFold predicate on the "internal_ip" field.
+func InternalIPEqualFold(v string) predicate.Server {
+	return predicate.Server(sql.FieldEqualFold(FieldInternalIP, v))
+}
+
+// InternalIPContainsFold applies the ContainsFold predicate on the "internal_ip" field.
+func InternalIPContainsFold(v string) predicate.Server {
+	return predicate.Server(sql.FieldContainsFold(FieldInternalIP, v))
 }
 
 // RevisionEQ applies the EQ predicate on the "revision" field.

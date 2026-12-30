@@ -91,6 +91,20 @@ func (_u *ServerUpdate) SetNillableCloud(v *string) *ServerUpdate {
 	return _u
 }
 
+// SetInternalIP sets the "internal_ip" field.
+func (_u *ServerUpdate) SetInternalIP(v string) *ServerUpdate {
+	_u.mutation.SetInternalIP(v)
+	return _u
+}
+
+// SetNillableInternalIP sets the "internal_ip" field if the given value is not nil.
+func (_u *ServerUpdate) SetNillableInternalIP(v *string) *ServerUpdate {
+	if v != nil {
+		_u.SetInternalIP(*v)
+	}
+	return _u
+}
+
 // SetRevision sets the "revision" field.
 func (_u *ServerUpdate) SetRevision(v int) *ServerUpdate {
 	_u.mutation.ResetRevision()
@@ -277,6 +291,9 @@ func (_u *ServerUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Cloud(); ok {
 		_spec.SetField(server.FieldCloud, field.TypeString, value)
 	}
+	if value, ok := _u.mutation.InternalIP(); ok {
+		_spec.SetField(server.FieldInternalIP, field.TypeString, value)
+	}
 	if value, ok := _u.mutation.Revision(); ok {
 		_spec.SetField(server.FieldRevision, field.TypeInt, value)
 	}
@@ -424,6 +441,20 @@ func (_u *ServerUpdateOne) SetCloud(v string) *ServerUpdateOne {
 func (_u *ServerUpdateOne) SetNillableCloud(v *string) *ServerUpdateOne {
 	if v != nil {
 		_u.SetCloud(*v)
+	}
+	return _u
+}
+
+// SetInternalIP sets the "internal_ip" field.
+func (_u *ServerUpdateOne) SetInternalIP(v string) *ServerUpdateOne {
+	_u.mutation.SetInternalIP(v)
+	return _u
+}
+
+// SetNillableInternalIP sets the "internal_ip" field if the given value is not nil.
+func (_u *ServerUpdateOne) SetNillableInternalIP(v *string) *ServerUpdateOne {
+	if v != nil {
+		_u.SetInternalIP(*v)
 	}
 	return _u
 }
@@ -643,6 +674,9 @@ func (_u *ServerUpdateOne) sqlSave(ctx context.Context) (_node *Server, err erro
 	}
 	if value, ok := _u.mutation.Cloud(); ok {
 		_spec.SetField(server.FieldCloud, field.TypeString, value)
+	}
+	if value, ok := _u.mutation.InternalIP(); ok {
+		_spec.SetField(server.FieldInternalIP, field.TypeString, value)
 	}
 	if value, ok := _u.mutation.Revision(); ok {
 		_spec.SetField(server.FieldRevision, field.TypeInt, value)

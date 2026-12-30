@@ -24,6 +24,7 @@ const SKELETON_WIDTHS: Record<string, string> = {
   index: 'mx-auto w-6',
   code: 'w-32',
   name: 'w-32',
+  internalIp: 'w-28',
   room: 'w-16',
   cloud: 'w-16',
   status: 'mx-auto w-20 rounded-full',
@@ -101,7 +102,7 @@ export function ServerList() {
   const filters = (
     <TableSearch
       className="col-span-2 h-8 w-full sm:w-64"
-      placeholder="搜索服务器名称或 ID"
+      placeholder="搜索服务器名称、ID 或内网 IP"
       clearable
       onSearch={handleSearch}
     />

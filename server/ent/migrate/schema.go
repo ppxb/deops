@@ -38,6 +38,7 @@ var (
 		{Name: "name", Type: field.TypeString},
 		{Name: "room", Type: field.TypeString, Default: ""},
 		{Name: "cloud", Type: field.TypeString, Default: ""},
+		{Name: "internal_ip", Type: field.TypeString, Default: ""},
 		{Name: "revision", Type: field.TypeInt, Default: 1},
 		{Name: "ingest_token_hash", Type: field.TypeString, Unique: true, Nullable: true},
 		{Name: "registered_at", Type: field.TypeTime, Nullable: true},
